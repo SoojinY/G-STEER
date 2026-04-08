@@ -1,21 +1,17 @@
 # User-DR
 
-This repository is a curated code-only snapshot of the local research workspace.
+This repository contains the `intentrl/` code only.
 
 Included:
-- `intentrl/`
-- `hotpot annotation/`
-- `pdr-bench/`
-- `project2/`
-- `sepqa_filter/`
-- `sepqa/`
-- `sem_cand_*.sh`
+- core Python scripts
+- prompt templates
+- run scripts
 
 Excluded:
 - datasets
 - caches
 - logs
-- experiment outputs
-- large generated artifacts
+- generated outputs
+- duplicate or temporary files
 
-The goal is to keep this repository lightweight and focused on scripts, prompts, docs, and runnable project code.
+The current snapshot is intentionally lightweight so the repository stays focused on the IntentRL codebase.

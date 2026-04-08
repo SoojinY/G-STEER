@@ -15,26 +15,16 @@ nohup.out
 slurm-*.out
 *.lock
 
-# Large datasets and generated artifacts
+# Generated outputs and datasets
+cdag/
+cdag_outputs/
 data/
 dataset/
 cache/
 .cache/
-hotpotqa_wiki/
-annotation_result_v1/
-annotation_result_v2/
-cdag_outputs/
-bm25_candidates/
-manual_check/
-semantic_candidates/
-SE-PQA/
-
-# Indexes and bulk data files
-*.faiss
 *.jsonl
 *.csv
+*.faiss
 *.zip
-
-# Keep documentation assets, but ignore generated plots/results by default
 *.pt
 *.bin
