@@ -15,10 +15,23 @@ from jinja2 import Template
 # 단순화 과정에서 빠진 의도를 missing_intent로 분리해 저장하기 위해 작성되었다.
 # 이번 단계에서는 실제 C-DAG를 만들지 않고, 다음 단계에서 사용할 중간 산출물만 생성한다.
 SYSTEM_PROMPT = (
-    "You are a precise query simplification assistant. "
-    "Follow the prompt exactly and return only valid JSON."
+    "You are a careful query simplification assistant. "
+    "Return ONLY one valid JSON object that matches the requested schema."
 )
-
+JSONISH_TRANSLATION = str.maketrans(
+    {
+        "“": '"',
+        "”": '"',
+        "‘": "'",
+        "’": "'",
+        "：": ":",
+        "，": ",",
+        "\ufeff": "",
+        "\u200b": "",
+        "\u200c": "",
+        "\u200d": "",
+    }
+)
 
 def read_jsonl(path: str) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
@@ -41,12 +54,72 @@ def safe_read_text(path: str) -> str:
         return file.read()
 
 
+def clip(text: str, n: int = 400) -> str:
+    return text if len(text) <= n else text[:n] + " ..."
+
+
+def resolve_local_hf_snapshot(model_name_or_path: str) -> Optional[str]:
+    # 모델명이 Hugging Face repo id 형태일 때, 이미 내려받은 snapshot이 있으면
+    # 그 경로를 직접 써서 네트워크 접근 없이 모델을 열 수 있게 한다.
+    if os.path.isdir(model_name_or_path):
+        return model_name_or_path
+
+    if "/" not in model_name_or_path:
+        return None
+
+    owner, model_name = model_name_or_path.split("/", 1)
+    cache_root = Path.home() / ".cache" / "huggingface" / "hub"
+    model_dir = cache_root / f"models--{owner}--{model_name}"
+    snapshots_dir = model_dir / "snapshots"
+    if not snapshots_dir.exists():
+        return None
+
+    snapshots = sorted(path for path in snapshots_dir.iterdir() if path.is_dir())
+    if not snapshots:
+        return None
+    return str(snapshots[-1])
+
+
 def try_parse_json(text: str) -> Optional[Any]:
     # 모델 응답이 항상 순수 JSON 한 덩어리로 오지 않을 수 있어서,
     # raw JSON -> ```json fenced block -> 중괄호 object 추출 순서로 복구 파싱을 시도한다.
-    text = text.strip()
+    text = text.translate(JSONISH_TRANSLATION).strip()
     if not text:
         return None
+
+    decoder = json.JSONDecoder()
+    candidates: List[str] = []
+
+    def add_candidate(candidate: str) -> None:
+        candidate = candidate.translate(JSONISH_TRANSLATION).strip()
+        if candidate and candidate not in candidates:
+            candidates.append(candidate)
+
+    add_candidate(text)
+
+    text_without_think = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL | re.IGNORECASE)
+    add_candidate(text_without_think)
+
+    for fenced_match in re.finditer(
+        r"```(?:json)?\s*(.*?)```",
+        text,
+        flags=re.DOTALL | re.IGNORECASE,
+    ):
+        add_candidate(fenced_match.group(1))
+
+    for candidate in candidates:
+        try:
+            return json.loads(candidate)
+        except Exception:
+            pass
+
+        for match in re.finditer(r"[\{\[]", candidate):
+            snippet = candidate[match.start() :]
+            try:
+                parsed, _ = decoder.raw_decode(snippet)
+                return parsed
+            except Exception:
+                continue
 
     try:
         return json.loads(text)
@@ -99,23 +172,39 @@ class QwenBackend:
         self.max_new_tokens = max_new_tokens
         self.temperature = temperature
         self.top_p = top_p
+        resolved_model_path = resolve_local_hf_snapshot(model_name_or_path) or model_name_or_path
+        local_files_only = os.path.isdir(resolved_model_path)
 
         self.tokenizer = AutoTokenizer.from_pretrained(
-            model_name_or_path,
+            resolved_model_path,
+            local_files_only=local_files_only,
             trust_remote_code=True,
         )
         self.model = AutoModelForCausalLM.from_pretrained(
-            model_name_or_path,
+            resolved_model_path,
             torch_dtype="auto",
             device_map="auto",
+            local_files_only=local_files_only,
             trust_remote_code=True,
         )
 
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ]
+        generation_config = self.model.generation_config
+        generation_config.do_sample = self.temperature > 0
+        if self.temperature > 0:
+            generation_config.temperature = self.temperature
+            generation_config.top_p = self.top_p
+        else:
+            generation_config.temperature = None
+            generation_config.top_p = None
+            generation_config.top_k = None
+
+    def generate(self, user_prompt: str, system_prompt: Optional[str] = None) -> str:
+        # 이번 스크립트는 템플릿 프롬프트 자체에 역할과 출력 형식이 모두 담겨 있으므로
+        # 별도의 system prompt 없이 user prompt만 모델에 전달한다.
+        messages: List[Dict[str, str]] = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": user_prompt})
 
         prompt_text = self.tokenizer.apply_chat_template(
             messages,
@@ -128,12 +217,12 @@ class QwenBackend:
         gen_kwargs: Dict[str, Any] = {
             "max_new_tokens": self.max_new_tokens,
             "do_sample": self.temperature > 0,
-            "top_p": self.top_p,
             "pad_token_id": self.tokenizer.eos_token_id,
             "eos_token_id": self.tokenizer.eos_token_id,
         }
         if self.temperature > 0:
             gen_kwargs["temperature"] = self.temperature
+            gen_kwargs["top_p"] = self.top_p
 
         with self.torch.no_grad():
             outputs = self.model.generate(**inputs, **gen_kwargs)
@@ -232,8 +321,13 @@ def build_simple_task(
     task: str,
 ) -> Dict[str, Any]:
     prompt = render_prompt(template_text, task)
-    raw_output = backend.generate(SYSTEM_PROMPT, prompt)
+    raw_output = backend.generate(prompt, system_prompt=SYSTEM_PROMPT)
     parsed = try_parse_json(raw_output)
+    if parsed is None:
+        raise ValueError(
+            "Model output is not a valid JSON object. "
+            f"Raw output snippet: {clip(raw_output.strip() or '<empty>')}"
+        )
     return normalize_output(parsed)
 
 
