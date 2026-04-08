@@ -1,0 +1,21 @@
+# Background
+The goal of the Deep Research Agent is to generate a comprehensive, in-depth, high-quality research report based on a single task request from the user. To ensure the correct direction before research begins, the agent has the capability to conduct multiple rounds of follow-up questions with the user before executing the task, uncovering potential intents that the user has not explicitly expressed in the task request. These follow-up questions are organized into a “Clarification Directed Acyclic Graph" structure, which gradually refines and clarifies task requirements through interaction with the user.
+# Task
+Your core task is to design the initial version of this clarification Directed Acyclic Graph based on the given original coarse-grained task and the list of user’s potential needs. Specific steps are as follows:
+1. Design Questions and Options: Iterate through the user’s potential needs list, converting each item into a clear and specific clarification question directed at the user, along with 2-3 selectable options. Options can be extracted from text such as “for example,” “including,” “X and Y,” “X or Y” within that item. For example, the intent item “want to collect the actual income and financial status of China’s 9 social strata" can be extracted into the question “Which aspect of the economic situation of China’s 9 social strata are you more concerned about?" with two options: “actual income" and “financial status."
+- Note: All option content must originate from the user’s potential needs, which means each option represents a valid user requirement. You cannot fabricate content beyond the user’s potential needs as options.
+2. Build Clarification Directed Acyclic Graph Structure: Organize all questions and options into a clarification Directed Acyclic Graph in JSON format. You need to define:
+* Which questions are parallel initial questions (starting nodes).
+* Which questions have dependency relationships (one question’s answer determines the next question).
+* Ensure the final output JSON structure strictly follows the format in “Output Requirements" below.
+# Input Data
+1. Original Coarse-grained Task
+{task}
+2. User’s Potential Needs List
+{intent_list_str}
+# Output Requirements
+You can only generate one JSON object, without any other additional content. This object represents the clarification Directed Acyclic Graph. Its structure must follow the example format below (you do not need to write comments). ‘start_node_ids’ defines the starting question nodes with no prerequisites. The ‘nodes’ object contains definitions of all question nodes, and the ‘next_node_id’ list defines the subsequent question nodes that will be triggered after selecting an option.
+‘Example Directed Acyclic Graph’
+# Important Rules
+- Your output language must be the same as the language of the original coarse-grained task. If the original task is written in Chinese, then the generated follow-up questions and option content should also be in Chinese. Similarly, if the original task and scoring criteria are written in English, then the generated follow-up questions and option content should also be in English.
+- The number of options corresponding to each question must strictly be no fewer than 2 and no more than 3!

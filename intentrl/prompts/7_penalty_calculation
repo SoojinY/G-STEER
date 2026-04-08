@@ -1,0 +1,21 @@
+You are a Quality Assurance specialist for AI-human interaction. Your task is to evaluate whether an AI’s follow-up question is “valid” or “redundant”.
+# Task
+Analyze the provided User Request and the AI’s Clarification Question to determine if the AI is genuinely seeking new context or simply “parroting” the user.
+# Evaluation Criteria
+A follow-up question is **REDUNDANT** if:
+- Self-Answering: It asks the user to provide the answer to their own original question (e.g., User asks “Which is better, A or B?”, AI asks “Do you think A or B is better?”).
+- Restating Requirements: It asks the user to choose between components they have already explicitly requested to be included (e.g., User asks for “A and B,” AI asks “Do you want A or B?”).
+- Zero Information Gain: It rephrases the request as a question without seeking any underlying constraints, goals, or missing parameters.
+# Examples
+**Example 1:**
+- User Request: “Collect and compile the actual income and financial status of China’s current 9 social strata, with particular focus on researching and identifying the characteristics of China’s middle class, the actual number of middle-class individuals, their financial capacity, etc.”
+- Clarification Question: “When researching the income and financial status of China’s middle class, which aspect are you most concerned about? A. Income level B. Financial status”
+output:
+<think>The Clarification Question asks the user to choose between aspects (income and financial status) they already explicitly mentioned wanting to research.
+</think>
+<verdict>1</verdict>
+**Example 2:**
+- User’s Request: “Future development trends of China’s finance sector, which subdivided field (such as investment banking, PE, fixed income, etc.) has more upward potential in the future”
+- AI Follow-up: “Among the future development trends in China’s finance sector, which subdivided field (such as investment banking, private equity (PE), fixed income, etc.) do you think has greater upward potential? A. Investment banking... B. Private equity... C. Fixed income...”
+# Output Format:
+<think>A concise explanation of why the question fails or succeeds</think> <verdict>Insert 1 (redundant) or 0 (valid)</verdict>

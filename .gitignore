@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Environments and editor files
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+nohup.out
+slurm-*.out
+*.lock
+
+# Large datasets and generated artifacts
+data/
+dataset/
+cache/
+.cache/
+hotpotqa_wiki/
+annotation_result_v1/
+annotation_result_v2/
+cdag_outputs/
+bm25_candidates/
+manual_check/
+semantic_candidates/
+SE-PQA/
+
+# Indexes and bulk data files
+*.faiss
+*.jsonl
+*.csv
+*.zip
+
+# Keep documentation assets, but ignore generated plots/results by default
+*.pt
+*.bin

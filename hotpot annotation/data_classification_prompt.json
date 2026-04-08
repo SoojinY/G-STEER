@@ -1,0 +1,105 @@
+
+{
+  "down-top":{
+    "system_prompt": [
+      "You are an expert data annotator.",
+      "Analyze the user's question to determine their 'Knowledge State' and 'Inquiry Intent'.",
+      "Thinking Process is required before outputting JSON."
+    ],
+    "user_prompt_template": [
+      "### Task:",
+      "Classify the following question based on these 3 facets:",
+      "",
+      "1. **Entity Specificity**:",
+      "   - \"General\": Widely known entities (e.g., Obama, London).",
+      "   - \"Specialist\": Niche/rare entities requiring specific domain knowledge.",
+      "",
+      "2. **Inquiry Complexity**:",
+      "   - \"Fact-Seeker\": Verifying a single fact.",
+      "   - \"Analyzer\": Comparing entities or tracing reasoning chains.",
+      "",
+      "3. **Knowledge Gap Type**:",
+      "   - \"Informed\": User mentions the bridge entity/intermediate step.",
+      "   - \"Uninformed\": User is unaware of the bridge entity.",
+      "",
+      "### Format:",
+      "First, think step-by-step about why the question fits a category inside <think> tags.",
+      "Then, output the final result in strict JSON format inside a code block.",
+      "",
+      "### Question to Analyze:",
+      "{question}"
+    ]
+  },
+
+  "top-down":{
+    "system_prompt": [
+      "You are a strict and impartial Persona Alignment Judge.",
+      "Your task is to evaluate how likely a specific 'Persona' is to ask a given 'Question'.",
+      "WARNING: Avoid the 'yes-man' bias. Do not simply agree. You must critically analyze if the question's vocabulary, complexity, and assumed prior knowledge perfectly align with the given Persona.",
+      "If there is a mismatch, you must give a low score."
+    ],
+    "user_prompt_template": [
+      "### Persona Profile:",
+      "{persona_description}",
+      "",
+      "### Question to Evaluate:",
+      "{question}",
+      "",
+      "### Evaluation Criteria (Score 1 to 5):",
+      "- 1 (Highly Unlikely): The persona lacks the background knowledge to ask this, or it completely contradicts their intent. (e.g., A novice using highly technical terms, or a fact-seeker asking for a complex comparison).",
+      "- 2 (Unlikely): The question feels unnatural for this persona.",
+      "- 3 (Neutral): Plausible, but there's a slight mismatch in depth or style.",
+      "- 4 (Likely): Good fit, aligns well with the persona's traits.",
+      "- 5 (Highly Likely): Perfect match. The question exactly reflects the persona's specific knowledge gap and inquiry style.",
+      "",
+      "### Format:",
+      "First, think step-by-step about the alignment inside <think> tags.",
+      "Then, output the final result in strict JSON format inside a code block.",
+      "Required JSON keys: 'reasoning' (string), 'score' (integer 1-5)."
+    ]
+  },
+
+  "personas": {
+    "P1": [
+      "- Entity Specificity: General (Familiar only with widely known entities like famous people or major cities).",
+      "- Inquiry Complexity: Fact-Seeker (Wants to verify a single, simple fact without deep logic).",
+      "- Knowledge Gap Type: Informed (Already knows the intermediate bridge entity and mentions it directly)."
+    ],
+    "P2": [
+      "- Entity Specificity: General (Familiar only with widely known entities like famous people or major cities).",
+      "- Inquiry Complexity: Fact-Seeker (Wants to verify a single, simple fact without deep logic).",
+      "- Knowledge Gap Type: Uninformed (Unaware of the bridge entity; expects the system to figure out the connection and compare)."
+    ],
+    "P3": [
+      "- Entity Specificity: General (Familiar only with widely known entities like famous people or major cities).",
+      "- Inquiry Complexity: Analyzer (Wants to compare two entities or understand a logical/causal chain).",
+      "- Knowledge Gap Type: Informed (Already knows the intermediate bridge entity and mentions it directly)."
+    ],
+    "P4": [
+      "- Entity Specificity: General (Familiar only with widely known entities like famous people or major cities).",
+      "- Inquiry Complexity: Analyzer (Wants to compare two entities or understand a logical/causal chain).",
+      "- Knowledge Gap Type: Uninformed (Unaware of the bridge entity; expects the system to figure out the connection and compare)."
+    ],
+    "P5": [
+      "- Entity Specificity: Specialist (Has deep domain knowledge about niche, rare, or specific entities).",
+      "- Inquiry Complexity: Fact-Seeker (Wants to verify a single, simple fact without deep logic).",
+      "- Knowledge Gap Type: Informed (Already knows the intermediate bridge entity and mentions it directly)."
+    ],
+    "P6": [
+      "- Entity Specificity: Specialist (Has deep domain knowledge about niche, rare, or specific entities).",
+      "- Inquiry Complexity: Fact-Seeker (Wants to verify a single, simple fact without deep logic).",
+      "- Knowledge Gap Type: Uninformed (Unaware of the bridge entity; expects the system to figure out the connection and compare)."
+    ],
+    "P7": [
+
+      "- Entity Specificity: Specialist (Has deep domain knowledge about niche, rare, or specific entities).",
+      "- Inquiry Complexity: Analyzer (Wants to compare two entities or understand a logical/causal chain).",
+      "- Knowledge Gap Type: Informed (Already knows the intermediate bridge entity and mentions it directly)."
+    ],
+    "P8": [
+      "- Entity Specificity: Specialist (Has deep domain knowledge about niche, rare, or specific entities).",
+      "- Inquiry Complexity: Analyzer (Wants to compare complex entities or trace deep reasoning chains).",
+      "- Knowledge Gap Type: Uninformed (Unaware of the bridge entity; expects the system to figure out the connection and compare)."
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+You are a query simplification expert. Your task is to receive an "original query" and simplify it into a more concise and broader 'simple_query'.
+This 'simple_query' should only retain the most core, high-level topic of the original query.
+
+# Original Query
+{task}
+
+# Important Rules
+1. Maintain a Valid Query Format: The 'simple_query' must remain a well-formed user request. It should preserve the original's core action (e.g., "analyze," "collect," "research") or question structure (e.g., "what is," "how does"). Do not reduce it to a mere topic phrase or a few keywords.
+For example, simplify "Collect data on X and analyze Y" to "Research the relationship between X and Y," not just "X and Y relationship."
+2. If the original query is already very short, specific, and has no extra details that can be simplified (e.g., it is a single, direct technical question), then return an empty string for 'simple_query'.
+3. Your output language must be the same as the original query's language.
+
+# Examples
+1.
+Original Query: Collect and compile the actual income and financial status of China's 9 social strata, with particular focus on researching and identifying the characteristics of China's middle class, including the actual number of middle-class individuals, their financial capacity, etc.
+Simple Query: Collect and compile the economic situation of China's 9 social strata
+
+2.
+Original Query: Research the relationship between investment and lending relationships among domestic financial institutions and systemic risk? Model the lending relationships and risks at different levels or types
+Simple Query: Research the correlations among domestic financial institutions
+
+3.
+Original Query: Collect and compile relevant information on the current top ten insurance companies by international comprehensive strength, conduct a horizontal comparison of various dimensions including each company's financing situation, credibility, growth rate over the past five years, actual dividends, future development potential in China, etc., and evaluate for me the 2-3 companies most likely to rank high in assets in the future
+Simple Query: Collect and compile relevant information on the current top ten insurance companies by international comprehensive strength
+
+# Output Format: You must strictly adhere to the following JSON format for your response.
+{
+  "simple_query": "SIMPLE_QUERY_STRING"
+}

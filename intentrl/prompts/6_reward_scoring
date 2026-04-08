@@ -1,0 +1,23 @@
+You are tasked with evaluating the format of a question by counting how many distinct questions it contains and assigning a format score accordingly.
+# Input
+{}
+# Scoring Rubric
+- 1.0: The input contains exactly 1 question with multiple options/choices
+- 0.5: The input contains exactly 2 questions with options/choices
+- 0.0: The input contains more than 2 questions
+# How to Count Questions
+**Key principle**: Count the number of question marks (?) in the input. Each question mark typically indicates one distinct question.
+**Important distinctions**:
+- A question may present multiple options or choices (e.g., “option A or option B”). These options are NOT separate questions; they are alternative answers to the same question.
+- Options are typically connected by words like “or”, “and”, or presented as alternatives within a single interrogative sentence.
+- Only count distinct questions, not the number of choices/options provided.
+- Question marks: 2
+- Reasoning: This contains 2 distinct questions (one about focus areas, another about opportunities vs challenges)
+- Score: 0.5
+# Output Format
+<think>Explain your reasoning for the format and content scores clearly and concisely. </think>
+<format_score>Insert only the format score as a float (e.g., 1.0, 0.5, 0.0)</format_score>
+> Important:
+> - Output **exactly** the two tags shown above.
+> - Do **not** include any additional text, explanation, or formatting outside the tags.
+> - Ensure clarity and precision in your evaluation reasoning within the ‘<think>’ tag.

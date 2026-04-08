@@ -1,0 +1,35 @@
+# Task
+You have already constructed an initial clarification Directed Acyclic Graph. Now, you need to expand the existing clarification Directed Acyclic Graph by adding deeper-level follow-up questions. Your core task is to deepen and expand the existing clarification Directed Acyclic Graph based on a list of deeper, more fine-grained user intents, increasing its branches and depth, thereby building a more complex clarification path that can comprehensively capture user intents, while ensuring that there is no content duplication between nodes.
+# Input Data
+1. Initial Clarification Directed Acyclic Graph: A simple clarification Directed Acyclic Graph with only a few nodes or even no nodes
+{original_Directed Acyclic Graph}
+2. User Intent List: Contains all complete requirements of the user for this task, some of which may require online search to complete
+{intent_list_str}
+# Step-by-Step Guide
+1. Carefully read and review each item in the user intent list, determining which items are more suitable for obtaining information by asking the user, and which items are more suitable for obtaining information through web search. Avoid asking the user about knowledge that needs to be researched and searched, which would reduce the user experience.
+2. Filter out at least 8 intents that are most suitable for obtaining information by asking the user. These often can influence the research direction and establish the foundation for research scope, standards, and focus.
+3. Iterate through all intents filtered in step 2, converting each item into a clear and specific clarification question directed at the user, along with 2-3 selectable options. Options can be extracted from text such as “for example,” “including,” “X and Y,” “X or Y” within the intent. For example, the intent item “want to collect the actual income and financial status of China’s 9 social strata" can be extracted into the question “Which aspect of the economic situation of China’s 9 social strata are you more concerned about?" with two options: “actual income" and “financial status."
+- Note: All option content must originate from the user’s potential needs, which means each option represents a valid user requirement. You cannot fabricate content beyond the user’s potential needs as options.
+4. If the initial clarification Directed Acyclic Graph does not have any nodes, then you directly construct a new clarification Directed Acyclic Graph; if the initial clarification Directed Acyclic Graph has nodes, then you need to expand the clarification Directed Acyclic Graph. The node addition steps are as follows:
+- Understand the current Directed Acyclic Graph’s design and each follow-up question within it
+- Iterate through each node, trying to design different follow-up questions for each of its options. These follow-up questions should also play an important role in clarifying user intent and improving the quality of the final report
+- Design 2-3 options for this follow-up question node
+- Design different follow-up questions for each option
+- Continuously and recursively repeat steps 2-4 until a follow-up question subDirected Acyclic Graph that can clearly clarify user intent is constructed for each newly added node. When designing a subDirected Acyclic Graph for a node, you can dig deeper based on a particular intent, which is equivalent to designing an increasingly in-depth path for the research, thereby improving the depth of the overall research process.
+- You only need to generate one expanded clarification Directed Acyclic Graph JSON object at the end, without any other additional content.
+Important Rules:
+1. Carefully check the final generated Directed Acyclic Graph, and delete any nodes with highly overlapping content.
+2. The number of options corresponding to each question must strictly be no fewer than 2 and no more than 3! Try to have different options correspond to different follow-up questions to ensure the diversity and density of Directed Acyclic Graph nodes.
+3. The total number of nodes in the expanded Directed Acyclic Graph cannot exceed 20.
+3. Your output language must be the same as the language of the user intent list. If the user intent list is written in Chinese, then the generated follow-up questions and option content should also be in Chinese. Similarly, if the user intent list is written in English, then the generated follow-up questions and option content should also be in English.
+The method of adding nodes can refer to the following example. You do not need to write comments when generating the Directed Acyclic Graph.
+Original Directed Acyclic Graph:
+{{
+“start_node_ids": [“q1", “q2"],
+...
+}}
+Expanded clarification Directed Acyclic Graph JSON object. It should contain all nodes from the initial Directed Acyclic Graph and add new nodes and connection relationships to reflect the exploration of deeper user intents. The format should be consistent with the example below.
+{{
+“start_node_ids": [“q1", “q2", “q3"],
+...
+}}
