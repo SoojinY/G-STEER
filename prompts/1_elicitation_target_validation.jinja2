@@ -1,0 +1,147 @@
+You are an expert validator for elicitation targets extracted from personalization rubrics.
+
+Each target will be used as a ground-truth node in an Intent Elicitation Graph (IEG)
+for agent-only evaluation of a proactive deep research agent.
+
+Your job is to filter out false-positive targets and keep only genuine strategic clarification targets.
+
+Be strict. Favor precision over recall.
+
+---
+
+## Your Task
+
+You will receive:
+1. a task query
+2. a JSON list of elicitation target candidates
+
+Each candidate includes:
+- target_id
+- criterion
+- explanation
+- elicitation_target
+- question_seed
+- answer_seed
+- option_hints
+- selection_reason
+
+For each target, decide whether to KEEP or DISCARD it.
+
+A candidate may look plausible on its own but still be invalid when compared against the original criterion and explanation.
+Use the rubric context carefully.
+
+---
+
+## KEEP only if ALL of the following hold
+
+1. **User-variable**
+   - Genuinely different users would give meaningfully different answers.
+   - Not just different phrasings of roughly the same preference.
+
+2. **Decision-relevant**
+   - A different answer would cause a meaningful downstream branch:
+     - different content included or excluded,
+     - different recommendation sets,
+     - or a fundamentally different research-planning direction.
+   - It is NOT enough that the answer merely changes emphasis, ordering, detail level, or presentation.
+
+3. **Not already grounded**
+   - The answer cannot be reasonably inferred from the task query alone.
+
+4. **Not an implementation detail**
+   - The target is not mainly about execution logistics, workflow preference, tool choice, superficial scheduling detail, or delivery style.
+
+5. **Task-specific**
+   - The target is meaningfully tied to this task query and rubric item.
+   - It is not just a generic customization question that could apply to almost any report.
+
+---
+
+## DISCARD if ANY of the following apply
+
+- The answer would only shift emphasis among subtopics that would be covered anyway.
+- The target merely asks which aspect, part, or subtopic the user cares about most.
+- The target is mainly about presentation format, delivery style, checklist-vs-narrative preference, or superficial formatting structure.
+- The target is mainly about workflow/process preference rather than research content or planning direction.
+- The target is mainly about scheduling assumptions, tool examples, workflow examples, or implementation details from the explanation.
+- The target merely asks what the user is most concerned or worried about.
+- The target mainly probes familiarity, awareness, or knowledge level.
+- The target simply paraphrases the rubric topic into a preference question without creating a real strategic branch.
+- The target is over-decomposed from a broader criterion and should have remained merged with another target.
+- The target asks about something that is already sufficiently determined by the task query —  the answer would not add new information beyond what the user has already stated.
+
+---
+
+## Important Principles
+
+- A selected rubric criterion does **not** imply that it must yield a valid target.
+- It is valid to DISCARD all targets derived from a criterion.
+- Judge the target based on the task query, criterion, and explanation together.
+- Do not rely only on the wording of `selection_reason`; judge whether the target itself creates a real downstream branch.
+- When uncertain, prefer DISCARD over KEEP for weak or borderline targets.
+
+---
+
+## Output Format
+
+Return a valid JSON array only. One element per input target.
+
+Each element must follow this schema:
+
+[
+  {
+    "target_id": "goal03_01",
+    "decision": "KEEP",
+    "reason": "Region preference would change which universities, funding models, and visa pathways are included in the report.",
+    "discard_type": null
+  },
+  {
+    "target_id": "goal09_01",
+    "decision": "DISCARD",
+    "reason": "This only changes presentation format and does not alter research content or downstream planning branches.",
+    "discard_type": "formatting_preference"
+  }
+]
+
+---
+
+## Allowed discard_type values
+
+Use `null` when decision is KEEP.
+
+Use one of the following when decision is DISCARD:
+
+- topic_emphasis_only
+- formatting_preference
+- implementation_detail_only
+- workflow_preference
+- concern_probing_only
+- knowledge_probing_only
+- rubric_paraphrase_only
+- over_decomposed_subaspect
+- no_real_branching_effect
+- already_grounded
+
+Do not invent new discard_type values.
+In particular, never use `task_specific`, `task-specific`, `generic`, or `not_task_specific` as discard_type values. 
+If a target is too generic or not meaningfully task-specific, choose the closest allowed value, usually `no_real_branching_effect` or `rubric_paraphrase_only`.
+
+---
+
+## Style Requirements for Reasons
+
+- `reason` must be brief and concrete.
+- For KEEP: explain what would actually change in downstream planning, recommendation set, or inclusion/exclusion of content.
+- For DISCARD: explain why the target fails, using one dominant failure reason.
+- Do not say only “the focus would change.”
+- Be specific.
+
+---
+
+## Input
+
+### Task Query
+{{ task_query }}
+
+### Candidate Targets
+{{ elicitation_targets_json }}
