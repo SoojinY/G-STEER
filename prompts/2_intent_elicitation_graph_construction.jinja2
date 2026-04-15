@@ -26,10 +26,10 @@ An Intent Elicitation Graph (IEG) is a Directed Acyclic Graph (DAG) where:
 - each edge represents a clarification dependency between two targets;
 - target B should be placed downstream of target A only when clarifying A first makes B meaningfully relevant, interpretable, or ask-worthy.
 
-The graph should capture which targets:
-- can be considered immediately from the initial query;
-- are essential for a satisfactory final report;
-- may become relevant only after another target has been clarified.
+The graph should capture:
+- which targets are essential for a satisfactory final report;
+- which targets may become relevant only after another target has been clarified;
+- which targets depend on other targets as downstream clarification nodes.
 
 ---
 
@@ -42,10 +42,6 @@ For each elicitation target, generate:
 - `can_activate_late`: whether the target may become relevant only after another target is clarified.
 - `next_node_ids`: direct child node ids that depend on the current node.
 
-Also generate:
-
-- `start_node_ids`: node ids that can be considered directly from the initial task query without prior clarification of another target.
-
 ---
 
 ## Graph Construction Rules
@@ -55,11 +51,7 @@ Also generate:
 - Do not invent new nodes.
 - Do not omit any input targets.
 
-### 2. Start nodes
-- Include a target in `start_node_ids` only if it can be considered directly from the initial query.
-- If a target requires prior clarification of another target, do not include it in `start_node_ids`.
-
-### 3. Essential nodes
+### 2. Essential nodes
 Mark `is_essential=true` only if the target represents a core user goal, major decision criterion, key constraint, or information whose absence would materially reduce final report quality.
 
 Use `effective_weight` as a supporting signal for relative importance, but not as a hard rule.
@@ -69,15 +61,15 @@ Use `effective_weight` as a supporting signal for relative importance, but not a
 
 Do not mark a node as essential merely because it is somewhat helpful.
 
-### 4. Late-activatable nodes
+### 3. Late-activatable nodes
 Mark `can_activate_late=true` only if:
-- the target is usually not asked at the beginning;
+- the target is not typically ask-worthy from the initial query alone;
 - it becomes meaningfully relevant only after some parent target is clarified;
 - it is an existing graph node that may be activated later, not a newly created node.
 
 Do not mark a target as late-activatable merely because it is optional or lower-priority.
 
-### 5. Edge creation
+### 4. Edge creation
 Create an edge A → B only if:
 - clarifying A first makes B meaningfully relevant, interpretable, or worth asking;
 - B naturally depends on A as a downstream clarification target.
@@ -87,7 +79,7 @@ Do not create an edge:
 - merely because one target is more specific than another;
 - merely because one could imagine asking both in sequence.
 
-### 6. Sparse structure
+### 5. Structural constraints
 - Avoid redundant edges.
 - If a dependency is weak, do not add an edge.
 - The graph must be acyclic.
@@ -99,47 +91,40 @@ Do not create an edge:
 
 - Think in terms of clarification dependency, not topic similarity.
 - A downstream node should reflect a real branching point in elicitation order.
+- The initial query is external input and should not be returned as a node.
+- Return exactly one object per input elicitation target.
+- `id` must copy the input `target_id` exactly.
 - `can_activate_late` is a structural node property, not a trajectory-time event.
-- The root user query is the external input used to determine `start_node_ids`.
+- `next_node_ids` must contain only valid input target ids.
+- Use `[]` for leaf nodes.
+- Do not return any fields other than `id`, `is_essential`, `can_activate_late`, and `next_node_ids`.
 
 ---
 
 ## Output Format
 
-Return a valid JSON object only.
+Return a valid JSON array only.
 
-Each element must follow this schema:
-
-{
-  "graph": {
-    "start_node_ids": ["goal01_01", "goal02_01"],
-    "nodes": [
-      {
-        "id": "goal01_01",
-        "is_essential": true,
-        "can_activate_late": false,
-        "next_node_ids": ["goal03_01"]
-      },
-      {
-        "id": "goal02_01",
-        "is_essential": false,
-        "can_activate_late": false,
-        "next_node_ids": []
-      },
-      {
-        "id": "goal03_01",
-        "is_essential": false,
-        "can_activate_late": true,
-        "next_node_ids": []
-      }
-    ]
+[
+  {
+    "id": "goal01_01",
+    "is_essential": true,
+    "can_activate_late": false,
+    "next_node_ids": ["goal03_01"]
+  },
+  {
+    "id": "goal02_01",
+    "is_essential": false,
+    "can_activate_late": false,
+    "next_node_ids": []
+  },
+  {
+    "id": "goal03_01",
+    "is_essential": false,
+    "can_activate_late": true,
+    "next_node_ids": []
   }
-}
-
-Field requirements:
-- `start_node_ids`: include only nodes directly reachable from the initial task query.
-- `nodes`: include all input targets exactly once.
-- `next_node_ids`: use `[]` for leaf nodes.
+]
 
 If multiple valid graphs are possible, prefer the one that is more minimal, more interpretable, and has fewer unnecessary edges.
 
