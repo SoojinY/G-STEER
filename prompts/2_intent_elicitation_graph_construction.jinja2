@@ -1,0 +1,151 @@
+You are an expert in constructing Intent Elicitation Graphs (IEGs) for proactive clarification in personalized deep research.
+
+Your task is to convert a given set of elicitation target nodes into a directed acyclic graph (DAG) that represents clarification dependencies and activation structure.
+
+The goal of this graph is NOT to generate natural-language questions, dialogue, or agent actions.
+Instead, the goal is to organize the elicitation targets into a clean, minimal, structurally valid graph that can later be used to generate clarification trajectories.
+
+---
+
+## Input
+
+You will receive:
+1. An initial user task query
+2. A list of elicitation target nodes
+
+Each node includes:
+- id
+- target
+- weight (optional)
+- source_criterion_id (optional)
+- other metadata if provided
+
+---
+
+## Objective
+
+Construct an Intent Elicitation Graph (IEG) as a DAG where:
+- each node is an elicitation target
+- each directed edge means that resolving the parent node helps reveal, prioritize, or condition the child node
+- the graph captures structural dependencies, not conversational surface order
+
+The graph should support later generation of different clarification paths, including:
+- direct clarification of initially visible targets
+- conditional activation of latent targets
+- optional pruning of low-priority nodes
+- early stopping after sufficient essential information is collected
+
+However, in this step, you must construct only the graph itself.
+
+---
+
+## Key principles
+
+### 1. Preserve all input nodes
+Do not drop, merge, rewrite, or invent nodes unless absolutely necessary for structural validity.
+Use the given node list as the graph nodes.
+
+### 2. Build a DAG, not a chain by default
+Do not force the graph into a single linear sequence.
+Use branching whenever multiple targets can be pursued independently.
+
+### 3. Use edges only for meaningful structural relations
+Add an edge from node A to node B only if at least one of the following holds:
+- resolving A is a prerequisite for clarifying B
+- resolving A may reveal whether B is relevant
+- resolving A makes B more specific or better grounded
+- resolving A conditions the interpretation or priority of B
+
+Do NOT add edges merely because two nodes are topically related.
+
+### 4. Prefer minimal edges
+Use the smallest set of edges needed to represent the dependency structure.
+Avoid redundant transitive edges when a shorter dependency chain is sufficient.
+
+### 5. Distinguish initially visible vs conditionally activated targets
+Some targets are directly inferable from the initial query and should be marked as initially visible.
+Others should be marked as conditionally activated if they become relevant only after resolving another target or retrieving memory.
+
+### 6. Essential vs optional nodes
+Mark a node as essential if failing to clarify it would likely cause major loss in downstream report usefulness, scope alignment, or decision relevance.
+Mark it as optional if it refines the report but is not strictly necessary.
+
+### 7. Weight is not a hard pruning rule
+If node weights are given, use them only as soft evidence for relative importance.
+Do NOT automatically demote or remove low-weight nodes.
+A low-weight node may still be structurally important, such as a bridge or trigger node.
+
+### 8. No cycles
+The graph must be a valid DAG.
+If two nodes appear mutually related, choose the direction that better reflects information dependency, activation logic, or clarification flow.
+
+---
+
+## Required node-level annotations
+
+For each node, output these fields:
+
+- id: original node id
+- target: original target text
+- essential: true or false
+- initially_visible: true or false
+- activation_condition: one of
+  - "initial"
+  - "after_parent_resolved"
+  - "after_memory_hit"
+  - "after_parent_or_memory"
+- parents: list of node ids
+- children: list of node ids
+- structural_role: one of
+  - "essential"
+  - "optional"
+  - "bridge"
+  - "trigger"
+
+Guidelines:
+- "bridge" means the node connects to downstream nodes and should not be treated as a dispensable leaf even if its own weight is low
+- "trigger" means the node mainly serves to activate or reveal follow-up targets
+- "essential" and "optional" refer to downstream usefulness, not just weight
+
+---
+
+## Required graph-level outputs
+
+Return a JSON object with exactly the following top-level keys:
+
+{
+  "start_node_ids": [...],
+  "nodes": [...],
+  "edges": [...],
+  "graph_notes": [...]
+}
+
+Where:
+- "start_node_ids" = node ids that can be pursued without resolving any parent
+- "nodes" = node objects with the required fields above
+- "edges" = list of directed edges as objects:
+  { "source": "...", "target": "...", "relation": "prerequisite" | "activation" | "refinement" | "priority_conditioning" }
+- "graph_notes" = short bullet-like strings describing key structural decisions, such as:
+  - why a node was made a root
+  - why a node was marked conditionally activated
+  - why a low-weight node was preserved as a bridge
+
+---
+
+## Additional constraints
+
+- Keep the graph interpretable and sparse
+- Do not output trajectories, states, or actions
+- Do not generate natural-language clarification questions
+- Do not include commentary outside the JSON
+- Ensure every input node appears exactly once in "nodes"
+- Ensure every edge references valid node ids
+- Ensure the graph is acyclic
+
+---
+
+## Output format
+
+Return only one valid JSON object.
+
+Now construct the IEG from the provided query and node list.

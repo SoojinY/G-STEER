@@ -18,7 +18,7 @@ The output will be used to construct instance-level Intent Elicitation Graphs (I
 A target is clarifiable only if it satisfies all three conditions:
 
 - **User-variable**: Different users could plausibly give different answers.
-- **Decision-relevant**: Different answers would lead to different downstream planning branches, including meaningful inclusion/exclusion of content, different recommendation sets, or a different research-planning direction. 
+- **Decision-relevant**: Different answers would lead to different downstream planning branches, including meaningful inclusion/exclusion of content, different recommendation sets, a different research-planning direction, or a materially different comparative or decision-oriented report framing.
 - **Not already grounded**: The target is not already sufficiently determined by the task query alone.
 
 If a criterion yields no such target, output nothing for that criterion.
@@ -37,7 +37,8 @@ You may decompose one rubric item into multiple targets only when necessary.
    - If two candidate targets would always be resolved together in one question, merge them.
 
 3. **Ask-worthiness**
-   - The information must be important enough that resolving it would meaningfully improve the clarified query, not merely refine formatting, presentation style, level of detail, execution logistics, or implementation details.
+   - The information must be important enough that resolving it would meaningfully improve the clarified query, not merely refine superficial formatting, minor stylistic preferences, level of detail, execution logistics, or implementation details.
+   - Presentation-related targets may still be valid if they change the comparative organization, synthesis framing, or decision structure of the report.
 
 ---
 
@@ -62,7 +63,7 @@ Each element must follow this schema:
 Field requirements:
 - `target_id`: append `_01`, `_02`, ... to the input `criterion_id`
   (e.g. `goal01` → `goal01_01`, `goal01_02`). Restart numbering from `_01` for each new criterion_id.
-- `selection_reason`: exactly one brief, concrete sentence specific to the task query. It must explicitly state what would be included, excluded, or fundamentally changed in downstream planning if the answer were different. Do not justify a target merely by saying that the focus, emphasis, or level of detail would change.
+- `selection_reason`: exactly one brief, concrete sentence specific to the task query. It should explain why the target is plausibly user-variable, decision-relevant, and not already grounded. Keep it specific to the task query and criterion. Do not justify a target merely by saying that the focus, emphasis, or level of detail would change.
 - `elicitation_target`: an atomic, concise noun phrase; not a sentence or question.
 - `question_seed`: a natural follow-up question; prefer open-ended or choice-eliciting questions over yes/no when possible.
 - `answer_seed`: a plausible first-person user response reflecting one possible preference or intent.
@@ -84,8 +85,9 @@ If no clarifiable elicitation targets exist, return [].
 - Do not create separate targets from scheduling assumptions, tool examples, workflow examples, or implementation examples mentioned in the explanation unless the criterion explicitly frames them as user-dependent choices.
 - Do not create targets that only assess user familiarity, awareness, or knowledge level unless that information would directly alter downstream research planning or recommendation scope.
 - Do not create targets that merely ask which sub-aspects of a topic the user wants emphasized, prioritized, or explained in greater detail.
-- A valid target must change what is included or excluded in the report, or fundamentally alter the direction of downstream research planning — not just shift emphasis within a topic that would be covered anyway.
-- Only extract latent user preferences that affect research planning scope, not execution logistics or formatting details.
+- A valid target must change what is included or excluded in the report, fundamentally alter downstream research planning, or materially change the comparative organization, synthesis framing, or decision structure of the report — not just shift emphasis within a topic that would be covered anyway.
+- Only extract latent user preferences that affect research planning scope, recommendation composition, or the structural framing of the report; do not extract execution logistics or superficial formatting details.
+- Do not automatically discard presentation-related criteria if they alter comparative structure, reasoning flow, or decision-oriented synthesis rather than surface formatting.
 - Examples in explanations are illustrative unless they define explicit alternative user choices central to the criterion.
 - Ensure `question_seed` and `answer_seed` are semantically aligned with `elicitation_target`.
 

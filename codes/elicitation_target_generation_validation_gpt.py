@@ -311,6 +311,21 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Directory for Batch API request/output JSONL artifacts.",
     )
+    parser.add_argument(
+        "--resume-generation-output",
+        type=str,
+        default=None,
+        help=(
+            "Use an existing generation Batch API output JSONL and continue from "
+            "validation instead of submitting a new generation batch."
+        ),
+    )
+    parser.add_argument(
+        "--resume-generation-errors",
+        type=str,
+        default=None,
+        help="Optional generation Batch API error JSONL to include when resuming.",
+    )
     return parser.parse_args()
 
 
@@ -783,6 +798,8 @@ def run_batch_generation_validation(
     batch_job_dir: Optional[str],
     batch_completion_window: str,
     batch_poll_interval: int,
+    resume_generation_output: Optional[str],
+    resume_generation_errors: Optional[str],
 ) -> List[Dict[str, Any]]:
     if batch_job_dir:
         batch_dir = Path(batch_job_dir)
@@ -806,27 +823,49 @@ def run_batch_generation_validation(
     generation_input_path = batch_dir / "generation_requests.jsonl"
     generation_output_path = batch_dir / "generation_output.jsonl"
     generation_error_path = batch_dir / "generation_errors.jsonl"
-    for path in (generation_output_path, generation_error_path):
-        if path.exists():
-            path.unlink()
-    write_batch_requests(
-        generation_input_path,
-        [record["request"] for record in generation_records],
-    )
-    submit_and_wait_batch(
-        backend=generation_backend,
-        input_path=generation_input_path,
-        stage="generation",
-        completion_window=batch_completion_window,
-        poll_interval=batch_poll_interval,
-        output_path=generation_output_path,
-        error_path=generation_error_path,
-    )
+    if resume_generation_output:
+        generation_output_path = Path(resume_generation_output)
+        print(f"Resuming from existing generation output: {generation_output_path}")
+        if resume_generation_errors:
+            generation_error_path = Path(resume_generation_errors)
+            print(f"Including existing generation errors: {generation_error_path}")
+    else:
+        for path in (generation_output_path, generation_error_path):
+            if path.exists():
+                path.unlink()
+        write_batch_requests(
+            generation_input_path,
+            [record["request"] for record in generation_records],
+        )
+        submit_and_wait_batch(
+            backend=generation_backend,
+            input_path=generation_input_path,
+            stage="generation",
+            completion_window=batch_completion_window,
+            poll_interval=batch_poll_interval,
+            output_path=generation_output_path,
+            error_path=generation_error_path,
+        )
 
     generation_batch_results = read_batch_text_results(
         paths=[generation_output_path, generation_error_path],
         backend=generation_backend,
     )
+    if resume_generation_output:
+        original_record_count = len(generation_records)
+        generation_records = [
+            record
+            for record in generation_records
+            if record["custom_id"] in generation_batch_results
+        ]
+        print(
+            "Resume generation output matched "
+            f"{len(generation_records)}/{original_record_count} prepared requests."
+        )
+        if not generation_records:
+            print("No prepared generation requests matched the resume output custom_ids.")
+            return results
+
     generated_records, failures = parse_generation_batch_outputs(
         records=generation_records,
         batch_results=generation_batch_results,
@@ -967,6 +1006,8 @@ def main() -> None:
                 batch_job_dir=args.batch_job_dir,
                 batch_completion_window=args.batch_completion_window,
                 batch_poll_interval=args.batch_poll_interval,
+                resume_generation_output=args.resume_generation_output,
+                resume_generation_errors=args.resume_generation_errors,
             )
         )
     else:

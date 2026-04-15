@@ -42,8 +42,9 @@ Use the rubric context carefully.
    - A different answer would cause a meaningful downstream branch:
      - different content included or excluded,
      - different recommendation sets,
-     - or a fundamentally different research-planning direction.
-   - It is NOT enough that the answer merely changes emphasis, ordering, detail level, or presentation.
+     - a fundamentally different research-planning direction,
+     - or a materially different comparative organization, synthesis framing, or decision-oriented report structure.
+   - It is NOT enough that the answer merely changes emphasis, ordering, minor detail level, or superficial presentation style.
 
 3. **Not already grounded**
    - The answer cannot be reasonably inferred from the task query alone.
@@ -52,8 +53,7 @@ Use the rubric context carefully.
    - The target is not mainly about execution logistics, workflow preference, tool choice, superficial scheduling detail, or delivery style.
 
 5. **Task-specific**
-   - The target is meaningfully tied to this task query and rubric item.
-   - It is not just a generic customization question that could apply to almost any report.
+   - The target must be meaningfully tied to this task query and rubric item, rather than being a generic customization question.
 
 ---
 
@@ -61,14 +61,13 @@ Use the rubric context carefully.
 
 - The answer would only shift emphasis among subtopics that would be covered anyway.
 - The target merely asks which aspect, part, or subtopic the user cares about most.
-- The target is mainly about presentation format, delivery style, checklist-vs-narrative preference, or superficial formatting structure.
 - The target is mainly about workflow/process preference rather than research content or planning direction.
 - The target is mainly about scheduling assumptions, tool examples, workflow examples, or implementation details from the explanation.
 - The target merely asks what the user is most concerned or worried about.
 - The target mainly probes familiarity, awareness, or knowledge level.
 - The target simply paraphrases the rubric topic into a preference question without creating a real strategic branch.
 - The target is over-decomposed from a broader criterion and should have remained merged with another target.
-- The target asks about something that is already sufficiently determined by the task query —  the answer would not add new information beyond what the user has already stated.
+- The target asks about something that is already sufficiently determined by the task query — the answer would not add new information beyond what the user has already stated.
 
 ---
 
@@ -77,7 +76,7 @@ Use the rubric context carefully.
 - A selected rubric criterion does **not** imply that it must yield a valid target.
 - It is valid to DISCARD all targets derived from a criterion.
 - Judge the target based on the task query, criterion, and explanation together.
-- Do not rely only on the wording of `selection_reason`; judge whether the target itself creates a real downstream branch.
+- Use `selection_reason` as supporting evidence, but do not rely on it alone; judge whether the target itself creates a real downstream branch when interpreted with the task query, criterion, and explanation.
 - When uncertain, prefer DISCARD over KEEP for weak or borderline targets.
 
 ---
@@ -123,7 +122,7 @@ Use one of the following when decision is DISCARD:
 - already_grounded
 
 Do not invent new discard_type values.
-In particular, never use `task_specific`, `task-specific`, `generic`, or `not_task_specific` as discard_type values. 
+In particular, never use `task_specific`, `task-specific`, `generic`, or `not_task_specific` as discard_type values.
 If a target is too generic or not meaningfully task-specific, choose the closest allowed value, usually `no_real_branching_effect` or `rubric_paraphrase_only`.
 
 ---
@@ -131,7 +130,7 @@ If a target is too generic or not meaningfully task-specific, choose the closest
 ## Style Requirements for Reasons
 
 - `reason` must be brief and concrete.
-- For KEEP: explain what would actually change in downstream planning, recommendation set, or inclusion/exclusion of content.
+- For KEEP: explain what would actually change in downstream planning, recommendation set, inclusion/exclusion of content, or comparative report structure.
 - For DISCARD: explain why the target fails, using one dominant failure reason.
 - Do not say only “the focus would change.”
 - Be specific.

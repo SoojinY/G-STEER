@@ -19,6 +19,7 @@ slurm-*.out
 cdag/
 cdag_outputs/
 data/
+.data/
 dataset/
 cache/
 .cache/

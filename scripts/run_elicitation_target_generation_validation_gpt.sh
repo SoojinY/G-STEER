@@ -29,5 +29,4 @@ python /lustre/soojiny/User-DR/codes/elicitation_target_generation_validation_gp
   --max-output-tokens "${MAX_OUTPUT_TOKENS:-8192}" \
   --generation-temperature "${GENERATION_TEMPERATURE:-0.7}" \
   --validation-temperature "${VALIDATION_TEMPERATURE:-0}" \
-  --overwrite \
   "$@"
