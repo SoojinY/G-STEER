@@ -1,151 +1,161 @@
-You are an expert in constructing Intent Elicitation Graphs (IEGs) for proactive clarification in personalized deep research.
+You are an expert in constructing Intent Elicitation Graphs (IEGs) for proactive deep research agents.
 
-Your task is to convert a given set of elicitation target nodes into a directed acyclic graph (DAG) that represents clarification dependencies and activation structure.
+## Task
+Given:
+1. a initial user task query
+2. a JSON list of elicitation targets, each containing
+   - target_id
+   - elicitation_target
+   - question_seed
+   - answer_seed
+   - option_hints
+   - effective_weight
 
-The goal of this graph is NOT to generate natural-language questions, dialogue, or agent actions.
-Instead, the goal is to organize the elicitation targets into a clean, minimal, structurally valid graph that can later be used to generate clarification trajectories.
+construct an instance-level Intent Elicitation Graph (IEG) that represents dependency relations among the elicitation targets.
+
+The output will be used to generate trajectory states for agent-only evaluation and offline training data construction, so the graph must be structurally valid, sparse, and interpretable.
+
+---
+
+## Intent Elicitation Graph Definition
+
+An Intent Elicitation Graph (IEG) is a Directed Acyclic Graph (DAG) where:
+
+- the initial user task query is the external root input, not a graph node;
+- each node corresponds to one elicitation target;
+- each edge represents a dependency relation between two targets;
+- target B should be placed downstream of target A only when clarifying A first makes B meaningfully relevant, interpretable, or ask-worthy.
+
+The graph should capture which targets:
+- can be considered immediately from the initial query;
+- are essential for a satisfactory final report; 
+- may become relevant only after another target has been clarified.
+
+---
+
+## Node Fields
+
+For each elicitation target, generate the following fields:
+
+- `id`: copy the input `target_id` exactly.
+- `is_essential`: whether the target is important enough that omitting it would significantly reduce the usefulness or adequacy of the final report.
+- `can_activate_late`: whether the target may become relevant only after another target is clarified.
+- `next_node_ids`: a list of direct child node ids that depend on the current node.
+
+Also generate:
+
+- `start_node_ids`: the ids of nodes that can be considered directly from the initial task query, without requiring prior clarification of another target.
+
+---
+
+## Graph Construction Rules
+
+### 1. Node coverage
+- Use every input elicitation target exactly once as a node in the graph.
+- Do not invent new nodes.
+- Do not omit any input targets.
+
+### 2. Start nodes
+- Include a target in `start_node_ids` only if it can be meaningfully considered from the initial task query alone.
+- If a target requires another target to be clarified first, do not place it in `start_node_ids`.
+
+### 3. Essential nodes
+Mark `is_essential=true` only if the target captures one of the following:
+- a core user goal,
+- a major decision criterion,
+- a key constraint,
+- or information whose absence would materially reduce final report quality or usefulness.
+
+Use `effective_weight` as a supporting signal for relative importance, but do not treat it as a hard rule.
+A high-weight target may still be non-essential if it is helpful but not necessary.
+A lower-weight target may still be essential if it represents a core constraint, a key branching condition, or a necessary decision axis.
+When the case is borderline, you may use `effective_weight` as a tie-breaker.
+
+Do not mark a node as essential merely because it is somewhat helpful.
+
+### 4. Late-activatable nodes
+Mark `can_activate_late=true` only if all of the following hold:
+- the target is usually not asked at the beginning;
+- the target becomes meaningfully relevant only after some parent target is clarified;
+- the target is an existing node in the graph that may be activated later, not a newly created node.
+
+Do not mark a target as late-activatable merely because it is optional or lower-priority.
+
+### 5. Edge creation
+Create an edge A → B only if:
+- clarifying A first makes B meaningfully relevant, interpretable, or worth asking;
+- B naturally depends on A as a downstream clarification target.
+
+Do not create an edge:
+- merely because two targets are topically similar;
+- merely because one target is more specific than another;
+- merely because one could imagine asking both in sequence.
+
+### 6. Sparse structure
+- Avoid redundant edges.
+- If a dependency is weak, do not add an edge.
+
+### 7. DAG constraint
+- The graph must be acyclic.
+- Do not create cycles.
+- `next_node_ids` must contain only valid ids from the input target list.
+
+---
+
+## Important Rules
+
+- Think in terms of clarification dependency, not topic similarity.
+- A downstream node should reflect a real branching point in elicitation order.
+- `can_activate_late` is a structural node property, not a trajectory-time event.
+- The root user query is not a graph node. It is the external input used to determine `start_node_ids`.
+
+---
+
+## Output Format
+
+Return a valid JSON object only.
+
+Each element must follow this schema:
+
+{
+  "graph": {
+    "start_node_ids": ["goal01_01", "goal02_01"],
+    "nodes": [
+      {
+        "id": "goal01_01",
+        "is_essential": true,
+        "can_activate_late": false,
+        "next_node_ids": ["goal03_01"]
+      },
+      {
+        "id": "goal02_01",
+        "is_essential": false,
+        "can_activate_late": false,
+        "next_node_ids": []
+      },
+      {
+        "id": "goal03_01",
+        "is_essential": false,
+        "can_activate_late": true,
+        "next_node_ids": []
+      }
+    ]
+  }
+}
+
+Field requirements:
+- `start_node_ids`: list of node ids that can be considered directly from the initial task query.
+- `nodes`: include all input targets exactly once.
+- `next_node_ids`: use `[]` for leaf nodes.
+
+If multiple valid graphs are possible, prefer the one that is more minimal, more interpretable, and has fewer unnecessary edges.
 
 ---
 
 ## Input
 
-You will receive:
-1. An initial user task query
-2. A list of elicitation target nodes
+### Task Query
+{{ task_query }}
 
-Each node includes:
-- id
-- target
-- weight (optional)
-- source_criterion_id (optional)
-- other metadata if provided
-
----
-
-## Objective
-
-Construct an Intent Elicitation Graph (IEG) as a DAG where:
-- each node is an elicitation target
-- each directed edge means that resolving the parent node helps reveal, prioritize, or condition the child node
-- the graph captures structural dependencies, not conversational surface order
-
-The graph should support later generation of different clarification paths, including:
-- direct clarification of initially visible targets
-- conditional activation of latent targets
-- optional pruning of low-priority nodes
-- early stopping after sufficient essential information is collected
-
-However, in this step, you must construct only the graph itself.
-
----
-
-## Key principles
-
-### 1. Preserve all input nodes
-Do not drop, merge, rewrite, or invent nodes unless absolutely necessary for structural validity.
-Use the given node list as the graph nodes.
-
-### 2. Build a DAG, not a chain by default
-Do not force the graph into a single linear sequence.
-Use branching whenever multiple targets can be pursued independently.
-
-### 3. Use edges only for meaningful structural relations
-Add an edge from node A to node B only if at least one of the following holds:
-- resolving A is a prerequisite for clarifying B
-- resolving A may reveal whether B is relevant
-- resolving A makes B more specific or better grounded
-- resolving A conditions the interpretation or priority of B
-
-Do NOT add edges merely because two nodes are topically related.
-
-### 4. Prefer minimal edges
-Use the smallest set of edges needed to represent the dependency structure.
-Avoid redundant transitive edges when a shorter dependency chain is sufficient.
-
-### 5. Distinguish initially visible vs conditionally activated targets
-Some targets are directly inferable from the initial query and should be marked as initially visible.
-Others should be marked as conditionally activated if they become relevant only after resolving another target or retrieving memory.
-
-### 6. Essential vs optional nodes
-Mark a node as essential if failing to clarify it would likely cause major loss in downstream report usefulness, scope alignment, or decision relevance.
-Mark it as optional if it refines the report but is not strictly necessary.
-
-### 7. Weight is not a hard pruning rule
-If node weights are given, use them only as soft evidence for relative importance.
-Do NOT automatically demote or remove low-weight nodes.
-A low-weight node may still be structurally important, such as a bridge or trigger node.
-
-### 8. No cycles
-The graph must be a valid DAG.
-If two nodes appear mutually related, choose the direction that better reflects information dependency, activation logic, or clarification flow.
-
----
-
-## Required node-level annotations
-
-For each node, output these fields:
-
-- id: original node id
-- target: original target text
-- essential: true or false
-- initially_visible: true or false
-- activation_condition: one of
-  - "initial"
-  - "after_parent_resolved"
-  - "after_memory_hit"
-  - "after_parent_or_memory"
-- parents: list of node ids
-- children: list of node ids
-- structural_role: one of
-  - "essential"
-  - "optional"
-  - "bridge"
-  - "trigger"
-
-Guidelines:
-- "bridge" means the node connects to downstream nodes and should not be treated as a dispensable leaf even if its own weight is low
-- "trigger" means the node mainly serves to activate or reveal follow-up targets
-- "essential" and "optional" refer to downstream usefulness, not just weight
-
----
-
-## Required graph-level outputs
-
-Return a JSON object with exactly the following top-level keys:
-
-{
-  "start_node_ids": [...],
-  "nodes": [...],
-  "edges": [...],
-  "graph_notes": [...]
-}
-
-Where:
-- "start_node_ids" = node ids that can be pursued without resolving any parent
-- "nodes" = node objects with the required fields above
-- "edges" = list of directed edges as objects:
-  { "source": "...", "target": "...", "relation": "prerequisite" | "activation" | "refinement" | "priority_conditioning" }
-- "graph_notes" = short bullet-like strings describing key structural decisions, such as:
-  - why a node was made a root
-  - why a node was marked conditionally activated
-  - why a low-weight node was preserved as a bridge
-
----
-
-## Additional constraints
-
-- Keep the graph interpretable and sparse
-- Do not output trajectories, states, or actions
-- Do not generate natural-language clarification questions
-- Do not include commentary outside the JSON
-- Ensure every input node appears exactly once in "nodes"
-- Ensure every edge references valid node ids
-- Ensure the graph is acyclic
-
----
-
-## Output format
-
-Return only one valid JSON object.
-
-Now construct the IEG from the provided query and node list.
+### Elicitation Targets
+{{ elicitation_targets_json }}
