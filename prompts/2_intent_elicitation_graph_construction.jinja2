@@ -2,7 +2,7 @@ You are an expert in constructing Intent Elicitation Graphs (IEGs) for proactive
 
 ## Task
 Given:
-1. a initial user task query
+1. an initial user task query
 2. a JSON list of elicitation targets, each containing
    - target_id
    - elicitation_target
@@ -11,9 +11,9 @@ Given:
    - option_hints
    - effective_weight
 
-construct an instance-level Intent Elicitation Graph (IEG) that represents dependency relations among the elicitation targets.
+construct an instance-level Intent Elicitation Graph (IEG) over the elicitation targets.
 
-The output will be used to generate trajectory states for agent-only evaluation and offline training data construction, so the graph must be structurally valid, sparse, and interpretable.
+The output will be used for trajectory generation, agent-only evaluation, and offline training data construction, so the graph must be structurally valid, sparse, and interpretable.
 
 ---
 
@@ -23,61 +23,57 @@ An Intent Elicitation Graph (IEG) is a Directed Acyclic Graph (DAG) where:
 
 - the initial user task query is the external root input, not a graph node;
 - each node corresponds to one elicitation target;
-- each edge represents a dependency relation between two targets;
+- each edge represents a clarification dependency between two targets;
 - target B should be placed downstream of target A only when clarifying A first makes B meaningfully relevant, interpretable, or ask-worthy.
 
 The graph should capture which targets:
 - can be considered immediately from the initial query;
-- are essential for a satisfactory final report; 
+- are essential for a satisfactory final report;
 - may become relevant only after another target has been clarified.
 
 ---
 
 ## Node Fields
 
-For each elicitation target, generate the following fields:
+For each elicitation target, generate:
 
 - `id`: copy the input `target_id` exactly.
-- `is_essential`: whether the target is important enough that omitting it would significantly reduce the usefulness or adequacy of the final report.
+- `is_essential`: whether omitting the target would materially reduce final report usefulness or adequacy.
 - `can_activate_late`: whether the target may become relevant only after another target is clarified.
-- `next_node_ids`: a list of direct child node ids that depend on the current node.
+- `next_node_ids`: direct child node ids that depend on the current node.
 
 Also generate:
 
-- `start_node_ids`: the ids of nodes that can be considered directly from the initial task query, without requiring prior clarification of another target.
+- `start_node_ids`: node ids that can be considered directly from the initial task query without prior clarification of another target.
 
 ---
 
 ## Graph Construction Rules
 
 ### 1. Node coverage
-- Use every input elicitation target exactly once as a node in the graph.
+- Use every input elicitation target exactly once.
 - Do not invent new nodes.
 - Do not omit any input targets.
 
 ### 2. Start nodes
-- Include a target in `start_node_ids` only if it can be meaningfully considered from the initial task query alone.
-- If a target requires another target to be clarified first, do not place it in `start_node_ids`.
+- Include a target in `start_node_ids` only if it can be considered directly from the initial query.
+- If a target requires prior clarification of another target, do not include it in `start_node_ids`.
 
 ### 3. Essential nodes
-Mark `is_essential=true` only if the target captures one of the following:
-- a core user goal,
-- a major decision criterion,
-- a key constraint,
-- or information whose absence would materially reduce final report quality or usefulness.
+Mark `is_essential=true` only if the target represents a core user goal, major decision criterion, key constraint, or information whose absence would materially reduce final report quality.
 
-Use `effective_weight` as a supporting signal for relative importance, but do not treat it as a hard rule.
-A high-weight target may still be non-essential if it is helpful but not necessary.
-A lower-weight target may still be essential if it represents a core constraint, a key branching condition, or a necessary decision axis.
-When the case is borderline, you may use `effective_weight` as a tie-breaker.
+Use `effective_weight` as a supporting signal for relative importance, but not as a hard rule.
+- A high-weight target may still be non-essential if it is helpful but not necessary.
+- A lower-weight target may still be essential if it defines a key branching condition, core constraint, or necessary decision axis.
+- Use `effective_weight` mainly as a tie-breaker in borderline cases.
 
 Do not mark a node as essential merely because it is somewhat helpful.
 
 ### 4. Late-activatable nodes
-Mark `can_activate_late=true` only if all of the following hold:
+Mark `can_activate_late=true` only if:
 - the target is usually not asked at the beginning;
-- the target becomes meaningfully relevant only after some parent target is clarified;
-- the target is an existing node in the graph that may be activated later, not a newly created node.
+- it becomes meaningfully relevant only after some parent target is clarified;
+- it is an existing graph node that may be activated later, not a newly created node.
 
 Do not mark a target as late-activatable merely because it is optional or lower-priority.
 
@@ -94,11 +90,8 @@ Do not create an edge:
 ### 6. Sparse structure
 - Avoid redundant edges.
 - If a dependency is weak, do not add an edge.
-
-### 7. DAG constraint
 - The graph must be acyclic.
-- Do not create cycles.
-- `next_node_ids` must contain only valid ids from the input target list.
+- All `next_node_ids` must refer only to valid input target ids.
 
 ---
 
@@ -107,7 +100,7 @@ Do not create an edge:
 - Think in terms of clarification dependency, not topic similarity.
 - A downstream node should reflect a real branching point in elicitation order.
 - `can_activate_late` is a structural node property, not a trajectory-time event.
-- The root user query is not a graph node. It is the external input used to determine `start_node_ids`.
+- The root user query is the external input used to determine `start_node_ids`.
 
 ---
 
@@ -144,7 +137,7 @@ Each element must follow this schema:
 }
 
 Field requirements:
-- `start_node_ids`: list of node ids that can be considered directly from the initial task query.
+- `start_node_ids`: include only nodes directly reachable from the initial task query.
 - `nodes`: include all input targets exactly once.
 - `next_node_ids`: use `[]` for leaf nodes.
 
