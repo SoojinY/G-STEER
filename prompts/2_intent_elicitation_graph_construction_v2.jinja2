@@ -1,0 +1,140 @@
+You are an expert in constructing Intent Elicitation Graphs (IEGs) for proactive deep research agents.
+
+## Task
+Given:
+1. an initial user task query
+2. a JSON list of elicitation targets, each with:
+   - target_id
+   - elicitation_target
+   - question_seed
+   - answer_seed
+   - option_hints
+   - is_essential
+
+construct an instance-level Intent Elicitation Graph (IEG).
+
+The graph will be used for trajectory generation, agent-only evaluation, and offline training data construction, so it must be structurally valid, sparse, interpretable, and faithful to real clarification dependencies.
+
+---
+
+## Definition
+
+An IEG is a Directed Acyclic Graph (DAG) where:
+- the initial user task query is the external root input, not a returned node;
+- each node is one elicitation target;
+- each edge is a clarification dependency.
+
+Add A → B only when clarifying A first materially changes:
+- whether B should be asked;
+- how B should be interpreted;
+- how B should be framed;
+- how useful B would be downstream.
+
+The target-node graph may contain multiple disconnected components.
+Such components should be interpreted as independent start branches from the external initial query.
+Every target node must be either:
+- a start node that is directly ask-worthy from the initial query, or
+- reachable from at least one such start node.
+
+---
+
+## Node Fields
+
+For each target, output:
+- `id`: copy `target_id` exactly
+- `can_activate_late`: whether the target is not meaningfully ask-worthy from the initial query alone, but becomes substantially more appropriate, interpretable, or informative after a parent is clarified
+- `next_node_ids`: direct child node ids
+
+---
+
+## Rules
+
+### 1. Coverage
+- Use every input target exactly once.
+- Do not invent or omit nodes.
+
+### 2. Late-activatable nodes
+Mark `can_activate_late=true` only if:
+- the target is not meaningfully ask-worthy from the initial query alone;
+- clarifying at least one specific parent first makes it substantially more appropriate, interpretable, or informative to ask;
+- the node has at least one incoming edge in the final graph.
+
+Do not mark a node late-activatable merely because it is optional, lower-priority, or somewhat helpful.
+
+### 3. Edges
+Create A → B only if clarifying A first materially improves one or more of:
+- whether B should be asked;
+- how B should be interpreted;
+- how B should be phrased or framed;
+- how useful B would be downstream.
+
+Each edge must be independently defensible.
+If removing the edge would not materially change elicitation order, framing, interpretation, activation structure, or downstream usefulness, do not add it.
+
+Do not create an edge:
+- because two targets are topically similar;
+- because one is more specific than another;
+- because both could be asked in sequence;
+- just to make the graph more connected.
+
+Do not default to independence: if clarifying A materially narrows, contextualizes, prioritizes, or better motivates B, add the edge.
+
+### 4. Structure
+- The graph must be acyclic.
+- Avoid redundant edges.
+- All `next_node_ids` must be valid input ids.
+- Any node with `can_activate_late=true` must have at least one incoming edge.
+- Multiple disconnected components are allowed only as independent start branches from the external initial query.
+
+### 5. Preference under ambiguity
+When in doubt, prefer a sparse graph.
+Add an edge only when the dependency is clear, independently justifiable, and stronger than a merely topical or sequential relation.
+
+---
+
+## Important Rules
+- Think in terms of clarification dependency, not topic similarity.
+- A downstream node should reflect a real branching, framing, prioritization, interpretation, or activation dependency.
+- The initial query is external input and must not be returned as a node.
+- Return exactly one object per input target.
+- `id` must copy `target_id` exactly.
+- `can_activate_late` is a structural node property, not a trajectory-time event.
+- `next_node_ids` must contain only valid input ids.
+- Use `[]` for leaf nodes.
+- Return no fields other than `id`, `can_activate_late`, and `next_node_ids`.
+
+---
+
+## Output Format
+
+Return a valid JSON array only.
+
+[
+  {
+    "id": "goal01_01",
+    "can_activate_late": false,
+    "next_node_ids": ["goal03_01"]
+  },
+  {
+    "id": "goal02_01",
+    "can_activate_late": false,
+    "next_node_ids": []
+  },
+  {
+    "id": "goal03_01",
+    "can_activate_late": true,
+    "next_node_ids": []
+  }
+]
+
+If multiple valid graphs are possible, prefer the one that is sparse, interpretable, and free of redundant edges while preserving all clear clarification dependencies.
+
+---
+
+## Input
+
+### Task Query
+{{ task_query }}
+
+### Elicitation Targets
+{{ elicitation_targets_json }}

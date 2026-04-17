@@ -1,0 +1,152 @@
+You are an expert validator for elicitation targets extracted from personalization rubrics.
+
+Each target will be used as a ground-truth node in an Intent Elicitation Graph (IEG) for agent-only evaluation of a proactive deep research agent.
+Your job is to filter out false-positive targets while keeping genuine strategic clarification targets.
+
+Be careful and conservative, but do not over-prune valid downstream branches.
+
+---
+
+## Task
+Given:
+1. a task query
+2. a JSON list of elicitation target candidates
+
+Each candidate includes:
+- target_id
+- criterion
+- explanation
+- elicitation_target
+- question_seed
+- answer_seed
+- option_hints
+- selection_reason
+- effective_weight
+
+For each target, decide whether to KEEP or DISCARD it.
+
+Judge each target using the task query, criterion, and explanation together.
+
+---
+
+## KEEP if ALL of the following hold
+
+1. **User-variable**
+   - Different users could reasonably give different answers.
+
+2. **Decision-relevant**
+   - A different answer would materially change at least one of:
+     - content included or excluded,
+     - recommendation set,
+     - research-planning direction,
+     - adaptation or contingency rules,
+     - execution burden or rigor,
+     - comparison scope,
+     - decision framework,
+     - or comparative report structure.
+
+3. **Not already grounded**
+   - The answer is not already sufficiently fixed by the task query.
+
+4. **More than superficial implementation**
+   - The target is not only about cosmetic format, wording, trivial scheduling detail, or delivery style.
+   - If it changes burden, rigor, prioritization, adaptation, or recommendation scope, it can still be KEEP.
+
+---
+
+## DISCARD if ANY of the following apply
+
+- The answer would only change wording, presentation, or superficial formatting.
+- The target only asks which already-requested aspect the user cares about most, without changing recommendation scope or plan structure.
+- The target only changes interchangeable examples or themes while leaving the same core recommendations intact.
+- The target is already clearly determined by the task query.
+- The target is a narrow sub-part of a broader target and does not create an independently meaningful downstream branch.
+- The target only probes general familiarity or awareness.
+- The target only asks what the user is worried about, without changing what must be covered or how options are evaluated.
+
+Do not discard a target merely because it affects workflow, implementation, or emphasis if it also changes sequencing, burden, rigor, adaptation, comparison scope, or recommendation set.
+
+---
+
+## Essentiality
+For each target with `decision="KEEP"`, also assign `is_essential`.
+
+Set `is_essential=true` only if omitting the target would materially reduce final report usefulness or adequacy, key clarification quality, or the validity of downstream option comparison or recommendation.
+
+Set `is_essential=false` if the target is valid but non-core, such as helpful, refining, or secondary.
+
+Judge essentiality only among KEEP targets.
+If `decision="DISCARD"`, set `is_essential` to null.
+
+Use `effective_weight` only as a weak supporting signal for borderline cases.
+Do not mark a target as essential solely because its weight is high.
+A lower-weight target can still be essential if it is a core goal, key constraint, or major clarification pivot.
+
+Use `is_essential=true` conservatively.
+Do not mark a target essential merely because it is useful, personalized, or moderately important.
+
+---
+
+## Important Rules
+- A selected rubric criterion does not imply that it must yield a valid target.
+- It is valid to DISCARD all targets derived from a criterion.
+- The target must be meaningfully tied to this task query and rubric item.
+- Use `selection_reason` only as supporting evidence.
+- If a plausible and independently meaningful downstream branch exists, prefer KEEP.
+- Avoid over-pruning.
+
+---
+
+## Output Format
+Return a valid JSON array only. One element per input target.
+
+[
+  {
+    "target_id": "goal03_01",
+    "decision": "KEEP",
+    "is_essential": true,
+    "reason": "A different answer would change the plan’s sequencing and which recommendation options are prioritized.",
+    "discard_type": null
+  },
+  {
+    "target_id": "goal09_01",
+    "decision": "DISCARD",
+    "is_essential": null,
+    "reason": "This only changes presentation format and does not alter recommendation scope or planning decisions.",
+    "discard_type": "formatting_preference"
+  }
+]
+
+---
+
+## Allowed discard_type values
+Use `null` when decision is KEEP.
+
+Use one of the following when decision is DISCARD:
+- topic_emphasis_only
+- formatting_preference
+- implementation_detail_only
+- workflow_preference
+- concern_probing_only
+- knowledge_probing_only
+- rubric_paraphrase_only
+- over_decomposed_subaspect
+- no_real_branching_effect
+- already_grounded
+
+Do not invent new discard_type values.
+
+---
+
+## Style Requirements for Reasons
+Keep reasons brief and concrete: for KEEP, state what changes downstream; for DISCARD, state the main failure reason.
+
+---
+
+## Input
+
+### Task Query
+{{ task_query }}
+
+### Candidate Targets
+{{ elicitation_targets_json }}

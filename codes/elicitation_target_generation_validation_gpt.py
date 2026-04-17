@@ -408,6 +408,49 @@ def object_field(obj: Any, name: str) -> Any:
     return getattr(obj, name, None)
 
 
+def plain_json_value(value: Any) -> Any:
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if isinstance(value, dict):
+        return {str(key): plain_json_value(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain_json_value(item) for item in value]
+    if hasattr(value, "model_dump"):
+        return plain_json_value(value.model_dump())
+    if hasattr(value, "to_dict"):
+        return plain_json_value(value.to_dict())
+    return str(value)
+
+
+def batch_metadata(batch: Any) -> Dict[str, Any]:
+    fields = [
+        "id",
+        "status",
+        "input_file_id",
+        "output_file_id",
+        "error_file_id",
+        "created_at",
+        "in_progress_at",
+        "finalizing_at",
+        "completed_at",
+        "failed_at",
+        "expired_at",
+        "cancelling_at",
+        "cancelled_at",
+        "expires_at",
+        "request_counts",
+        "errors",
+    ]
+    return {field: plain_json_value(object_field(batch, field)) for field in fields}
+
+
+def write_batch_metadata(path: Path, batch: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(batch_metadata(batch), f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
 def write_batch_requests(path: Path, requests: List[Dict[str, Any]]) -> None:
     write_jsonl(path, requests)
 
@@ -472,14 +515,31 @@ def submit_and_wait_batch(
         batch = backend.client.batches.retrieve(batch.id)
 
     output_file_id = object_field(batch, "output_file_id")
+    error_file_id = object_field(batch, "error_file_id")
+    metadata_path = output_path.with_name(f"{output_path.stem}_batch_metadata.json")
+    write_batch_metadata(metadata_path, batch)
+    print(f"Wrote {stage} batch metadata: {metadata_path}")
+
     if output_file_id:
         download_batch_file(backend.client, output_file_id, output_path)
         print(f"Downloaded {stage} batch output: {output_path}")
 
-    error_file_id = object_field(batch, "error_file_id")
     if error_file_id:
         download_batch_file(backend.client, error_file_id, error_path)
         print(f"Downloaded {stage} batch errors: {error_path}")
+
+    final_status = object_field(batch, "status")
+    if final_status != "completed":
+        raise RuntimeError(
+            f"{stage} batch ended with status={final_status}. "
+            f"See batch metadata at {metadata_path}."
+        )
+
+    if not output_file_id and not error_file_id:
+        raise RuntimeError(
+            f"{stage} batch completed but did not provide output_file_id or "
+            f"error_file_id. See batch metadata at {metadata_path}."
+        )
 
     return {
         "batch": {

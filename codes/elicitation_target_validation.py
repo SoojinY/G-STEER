@@ -61,6 +61,17 @@ VALIDATED_TARGET_FIELDS = [
     "validation",
 ]
 
+PROMPT_TARGET_FIELDS = [
+    "target_id",
+    "criterion",
+    "explanation",
+    "elicitation_target",
+    "question_seed",
+    "answer_seed",
+    "option_hints",
+    "selection_reason",
+]
+
 
 def read_text(path: str) -> str:
     with open(path, "r", encoding="utf-8") as f:
@@ -288,9 +299,7 @@ def prompt_targets_from_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]
     for index, target in enumerate(targets, start=1):
         if not isinstance(target, dict):
             raise ValueError(f"Target #{index} must be a JSON object.")
-        target_for_prompt = dict(target)
-        target_for_prompt.pop("validation", None)
-        prompt_targets.append(target_for_prompt)
+        prompt_targets.append({field: target.get(field) for field in PROMPT_TARGET_FIELDS})
     return prompt_targets
 
 
