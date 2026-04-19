@@ -63,6 +63,7 @@ Judge each target using the task query, criterion, and explanation together.
 - The target is a narrow sub-part of a broader target and does not create an independently meaningful downstream branch.
 - The target only probes general familiarity or awareness.
 - The target only asks what the user is worried about, without changing what must be covered or how options are evaluated.
+- Multiple targets from the same criterion or closely overlapping subaspects would lead to highly similar downstream branches; in that case, keep only the most decision-relevant one and discard the others as `over_decomposed_subaspect`.
 
 Do not discard a target merely because it affects workflow, implementation, or emphasis if it also changes sequencing, burden, rigor, adaptation, comparison scope, or recommendation set.
 
@@ -93,6 +94,7 @@ Do not mark a target essential merely because it is useful, personalized, or mod
 - The target must be meaningfully tied to this task query and rubric item.
 - Use `selection_reason` only as supporting evidence.
 - If a plausible and independently meaningful downstream branch exists, prefer KEEP.
+- Prefer KEEP for genuinely distinct branches, but do not keep multiple targets that only refine the same underlying decision axis.
 - Avoid over-pruning.
 
 ---
@@ -139,7 +141,10 @@ Do not invent new discard_type values.
 ---
 
 ## Style Requirements for Reasons
-Keep reasons brief and concrete: for KEEP, state what changes downstream; for DISCARD, state the main failure reason.
+- `reason` must be brief and concrete.
+- For KEEP: state what would actually change downstream.
+- For DISCARD: state the main reason it fails.
+- Be specific.
 
 ---
 
