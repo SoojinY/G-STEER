@@ -13,9 +13,9 @@ cd /lustre/soojiny/User-DR
 pwd
 
 python -u /lustre/soojiny/User-DR/codes/build_intent_elicitation_graph.py \
-  --input-dir /lustre/soojiny/User-DR/data/elicitation_target_valid_gpt \
+  --input-dir /lustre/soojiny/User-DR/data/elicitation_target_valid_gpt_alleviate \
   --prompt /lustre/soojiny/User-DR/prompts/2_intent_elicitation_graph_construction.jinja2 \
-  --output-dir /lustre/soojiny/User-DR/data/intent_elicitation_graph_2 \
+  --output-dir /lustre/soojiny/User-DR/data/intent_elicitation_graph_alleviate_qwen \
   --model-path "${MODEL_PATH:-Qwen/Qwen2.5-32B-Instruct}" \
   --sample-k "${SAMPLE_K:--1}" \
   --max-new-tokens "${MAX_NEW_TOKENS:-4096}" \

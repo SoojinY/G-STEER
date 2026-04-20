@@ -18,7 +18,7 @@ python /lustre/soojiny/User-DR/codes/elicitation_target_revalidation_v2.py \
   --prompt "${PROMPT:-/lustre/soojiny/User-DR/prompts/1_elicitation_target_validation_v2.jinja2}" \
   --output-dir "${OUTPUT_DIR:-/lustre/soojiny/User-DR/data/elicitation_target_valid_gpt_v2_qwen}" \
   --model-path "${MODEL_PATH:-Qwen/Qwen2.5-32B-Instruct}" \
-  --sample-k "${SAMPLE_K:-50}" \
+  --sample-k "${SAMPLE_K:--1}" \
   --max-new-tokens "${MAX_NEW_TOKENS:-8192}" \
   --temperature "${TEMPERATURE:-0.0}" \
   --top-p "${TOP_P:-1.0}" \
