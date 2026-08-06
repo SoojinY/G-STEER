@@ -11,8 +11,8 @@ SFT+GRPO slot-agent pipeline.
 - Target modules: `q_proj`, `k_proj`, `v_proj`, `o_proj`, `gate_proj`,
   `up_proj`, `down_proj`
 
-The weight file `adapter_model.safetensors` is tracked with Git LFS. Run
-`git lfs pull` after cloning if the file is present only as an LFS pointer.
+The weight file `adapter_model.safetensors` is included directly in the
+repository.
 
 Example loading pattern:
 

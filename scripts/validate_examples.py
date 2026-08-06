@@ -60,15 +60,18 @@ def validate_model_artifact(root: Path) -> None:
     model_dir = root / "models/gsteer-qwen3-8b-lora-slot-sft-grpo"
     config_path = model_dir / "adapter_config.json"
     weight_path = model_dir / "adapter_model.safetensors"
-    attrs_path = root / ".gitattributes"
     require(config_path.exists(), f"Missing released adapter config: {config_path}")
-    require(weight_path.exists(), f"Missing released adapter weight or LFS pointer: {weight_path}")
+    require(weight_path.exists(), f"Missing released adapter weight: {weight_path}")
     config = json.loads(config_path.read_text(encoding="utf-8"))
     require(config.get("base_model_name_or_path") == "Qwen/Qwen3-8B", "Unexpected adapter base model")
     require(config.get("peft_type") == "LORA", "Released adapter is not marked as LoRA")
-    require(attrs_path.exists(), "Missing .gitattributes for Git LFS tracking")
-    attrs = attrs_path.read_text(encoding="utf-8")
-    require(str(weight_path.relative_to(root)) in attrs and "filter=lfs" in attrs, "Adapter weight is not configured for Git LFS")
+    require(weight_path.stat().st_size > 1_000_000, "Adapter weight looks too small to be a real checkpoint file")
+    with weight_path.open("rb") as file:
+        prefix = file.read(128)
+    require(
+        not prefix.startswith(b"version https://git-lfs.github.com/spec/v1"),
+        "Adapter weight is an unresolved Git LFS pointer",
+    )
 
 
 def main() -> None:

@@ -14,7 +14,7 @@ reproduce the G-STEER pipeline.
 - `examples/`: anonymized representative schemas, cached rollouts, cached
   coverage matches, and expected coverage metrics.
 - `splits/`: redistributable combined test split ID manifest used by the experiments.
-- `models/`: final G-STEER PEFT LoRA adapter tracked with Git LFS.
+- `models/`: final G-STEER PEFT LoRA adapter.
 
 Baseline/comparator code and auxiliary judge-evaluation utilities are not
 included in this release.
@@ -106,12 +106,6 @@ The final G-STEER LoRA adapter is included under:
 models/gsteer-qwen3-8b-lora-slot-sft-grpo/
 ```
 
-The adapter weight file is tracked with Git LFS. After cloning, run:
-
-```bash
-git lfs pull
-```
-
 The adapter is trained for the `Qwen/Qwen3-8B` base model. The base model
 weights are not bundled and should be loaded from the model provider.
 
@@ -133,13 +127,14 @@ environment-dependent steps.
 
 ## Weight Tracking on GitHub
 
-The released adapter weight is tracked with Git LFS. Generated checkpoints,
-model caches, and retraining outputs remain ignored, including `balanced/`,
-`results/`, `data/`, `models/*` other than the released adapter directory, and
-common checkpoint formats.
+The released adapter weight is included directly in this repository. Generated
+checkpoints, model caches, and retraining outputs remain ignored, including
+`balanced/`, `results/`, `data/`, `models/*` other than the released adapter
+directory, and common checkpoint formats.
 
-GitHub blocks ordinary Git files larger than 100 MiB and warns above 50 MiB.
-Use Git LFS for future model files instead of force-adding them to regular Git.
+GitHub warns for ordinary Git files larger than 50 MiB and blocks files larger
+than 100 MiB. Future model files above that limit should be distributed through
+a release asset or external model host instead of regular Git.
 
 ## Dependencies
 

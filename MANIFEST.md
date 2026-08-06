@@ -38,9 +38,9 @@ IDs as the test set. The repository exposes this as a single
 ## Model Artifact Note
 
 The final PEFT LoRA adapter is included under
-`models/gsteer-qwen3-8b-lora-slot-sft-grpo/` and tracked with Git LFS. The
-`Qwen/Qwen3-8B` base model is not bundled. Generated checkpoints, model caches,
-and retraining outputs are ignored by `.gitignore`.
+`models/gsteer-qwen3-8b-lora-slot-sft-grpo/`. The `Qwen/Qwen3-8B` base model is
+not bundled. Generated checkpoints, model caches, and retraining outputs are
+ignored by `.gitignore`.
 
 Full retraining requires the external benchmark/persona inputs, initial
 elicitation-target JSON files, API/model access for data construction, the
