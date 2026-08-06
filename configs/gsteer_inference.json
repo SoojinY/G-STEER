@@ -1,0 +1,18 @@
+{
+  "method": "G-STEER",
+  "entrypoint": "scripts/infer.sh",
+  "base_model": "Qwen/Qwen3-8B",
+  "adapter": "models/gsteer-qwen3-8b-lora-slot-sft-grpo",
+  "agent_temperature": 0.7,
+  "agent_top_p": 1.0,
+  "agent_max_new_tokens": 1024,
+  "max_step_index": 30,
+  "max_agent_retries": 5,
+  "user_sim_model": "Qwen/Qwen3-32B",
+  "user_sim_temperature": 0.7,
+  "user_sim_top_p": 1.0,
+  "user_sim_max_tokens": 768,
+  "memory_top_k": 3,
+  "memory_search_k": 15,
+  "split": "test"
+}

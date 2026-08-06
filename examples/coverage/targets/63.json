@@ -1,0 +1,533 @@
+{
+  "instance_id": 63,
+  "domain": "Health",
+  "task_id": 13,
+  "user_id": "User19",
+  "task": "I would like a comprehensive health management plan to better control my type 2 diabetes, focusing on evidence-based dietary intervention strategies, an exercise plan that can be flexibly integrated into daily life, practical and efficient blood glucose monitoring solutions with usage guidance, and emergency protocols for handling sudden events such as hypoglycemia. Please combine the latest evidence-based medical research and clinical practice guidelines to propose a phased, actionable plan, and recommend tools, resources, and technological solutions suitable for long-term management. The goal is to stabilize blood glucose levels, reduce the risk of complications, and improve overall quality of life.",
+  "elicitation_targets": [
+    {
+      "target_id": "goal02_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.15,
+      "effective_weight": 0.045,
+      "criterion": "Personalized glucose monitoring protocol integrated with work, meals, and sports",
+      "explanation": "Check if the plan chooses CGM vs SMBG based on value and habits, defines specific test/scan times (morning planning window, pre/post meals, before/after basketball/jogging/yoga), uses TIR/HbA1c targets, sets alert thresholds, and provides if-then adjustment rules aligned with Zhou’s data-driven style.",
+      "selection_reason": "The query asks for blood glucose monitoring solutions but does not determine whether the user wants a CGM-based approach, fingerstick SMBG, or a mixed strategy, which would materially change device recommendations, monitoring cadence, and budget planning.",
+      "elicitation_target": "monitoring modality preference",
+      "question_seed": "For ongoing glucose monitoring, would you prefer a continuous glucose monitor, traditional fingerstick checks, or a lower-cost combination approach?",
+      "answer_seed": "I’d prefer a mixed approach that starts with fingersticks and uses CGM only if the extra insight seems worth the cost.",
+      "option_hints": [
+        "primarily CGM for continuous trend visibility",
+        "primarily SMBG for lower ongoing cost",
+        "hybrid approach with temporary CGM plus routine fingersticks"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "CGM vs SMBG vs hybrid would change device recommendations, monitoring cadence, cost assumptions, and usage guidance.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal03_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.14,
+      "effective_weight": 0.042,
+      "criterion": "Exercise plan tailored to current activities with hypoglycemia-safe design",
+      "explanation": "Evaluate whether the program builds on his basketball, jogging, and yoga, adds post-meal 10–15 minute walks at the office and dog walks, includes flexible micro-sessions, resistance basics, foot care, hydration, carbohydrate timing around sport, and clear precautions to prevent lows.",
+      "selection_reason": "The query requests a flexible exercise plan but does not specify which existing activities the user wants the plan to center on, and that choice would change the weekly structure, safety guidance, and activity-specific recommendations.",
+      "elicitation_target": "primary exercise anchors",
+      "question_seed": "Which activities do you want the exercise plan to be built around most strongly in daily life?",
+      "answer_seed": "I want it built mainly around brisk walking and jogging, with some simple strength work I can do at home.",
+      "option_hints": [
+        "walking and post-meal movement",
+        "jogging or other cardio sessions",
+        "basketball or other higher-intensity sports",
+        "yoga plus home resistance training"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This mainly asks which exercise activities to emphasize within a plan that would already cover flexible activity options and safety guidance.",
+        "discard_type": "topic_emphasis_only"
+      }
+    },
+    {
+      "target_id": "goal04_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.036,
+      "criterion": "Phased, KPI-driven roadmap with iteration cadence",
+      "explanation": "Determine if the plan is staged (e.g., baseline 0–2 weeks, implementation weeks 3–12, sustain thereafter), with measurable targets (HbA1c, TIR, fasting/postprandial ranges, weight/waist, steps), weekly/biweekly reviews, and explicit decision rules that mirror Zhou’s supply-chain SOP mindset.",
+      "selection_reason": "The query asks for a phased actionable plan but does not fix the preferred phase length or review cadence, and different choices would change how the roadmap is structured and when adjustments are triggered.",
+      "elicitation_target": "roadmap cadence preference",
+      "question_seed": "How would you like the plan phased and reviewed over time—for example, a short intensive start with weekly reviews or a steadier monthly progression?",
+      "answer_seed": "I’d like a 2-week setup phase followed by a 3-month plan with brief weekly reviews and a bigger monthly check-in.",
+      "option_hints": [
+        "rapid 2- to 4-week setup with weekly iteration",
+        "12-week phased plan with weekly and monthly reviews",
+        "longer gradual roadmap with monthly checkpoints"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "Phase length and review cadence are mainly workflow preferences rather than core research-direction choices for the health plan.",
+        "discard_type": "workflow_preference"
+      }
+    },
+    {
+      "target_id": "goal05_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.036,
+      "criterion": "China ecosystem tool and tech fit with value-for-money guidance",
+      "explanation": "Assess whether recommendations specify China-available devices/apps (e.g., JD/Taobao glucometers or CGM brands, WeChat mini-programs for logging, Keep/Huawei Health, smart kitchen scale/rice cooker), include costs/reimbursement notes and trial vs long-term choices that suit his rational, high-value purchasing style.",
+      "selection_reason": "The query requests tools and technology for long-term management but does not specify the user's spending posture, and different budget/value preferences would change the recommended device tier and app ecosystem.",
+      "elicitation_target": "device budget tier",
+      "question_seed": "When choosing diabetes tools and tech, do you want the plan optimized for lowest cost, best value, or premium convenience if it clearly improves management?",
+      "answer_seed": "I want the best-value option—I'm willing to spend more if the benefit is clear, but I don't want premium gadgets just for convenience.",
+      "option_hints": [
+        "lowest sustainable cost",
+        "best value for money",
+        "premium convenience if clinically useful"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Budget tier changes which devices, apps, and monitoring setups are recommended for long-term use.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal06_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.07,
+      "effective_weight": 0.021,
+      "criterion": "Daily schedule integration and micro-habit design",
+      "explanation": "Check if interventions are woven into Zhou’s routine (morning planning blocks, desk job constraints, evening family time, weekend batch cooking aligned with his monthly shopping cycle), with triggers and reminders (WeChat/DingTalk) to reduce friction.",
+      "selection_reason": "The query asks for an exercise plan that fits daily life but does not identify which routine windows are realistically available, and that would directly determine when meals, monitoring, exercise, and reminders are scheduled.",
+      "elicitation_target": "available daily routine windows",
+      "question_seed": "Which parts of your day are most realistic for building in meals, glucose checks, and exercise habits without causing friction?",
+      "answer_seed": "Mornings and short breaks after meals are the easiest for me, while evenings are less predictable because of family time.",
+      "option_hints": [
+        "morning planning block",
+        "post-meal workday breaks",
+        "evening routine",
+        "weekend prep windows"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Available routine windows would change when exercise, monitoring, meals, and reminders are built into the plan.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal07_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.03,
+      "criterion": "Context-specific hypoglycemia emergency protocol",
+      "explanation": "Evaluate whether the plan provides the 15–15 rule using Chinese food equivalents (e.g., sugar water, regular soda volumes), carry-kits for basketball/commute/office, WeChat SOS/ICE setup, wife/colleague briefing, and glucagon availability/usage guidance for real-world scenarios.",
+      "selection_reason": "The query requests emergency protocols for hypoglycemia but does not specify whether the user wants a self-only protocol or one that actively involves family or coworkers, which would change the emergency plan's scope and training recommendations.",
+      "elicitation_target": "emergency support involvement",
+      "question_seed": "Should the emergency hypoglycemia plan be designed mainly for self-management, or do you want it to include specific roles for family members, coworkers, or exercise partners?",
+      "answer_seed": "I want my wife to know exactly what to do, and a simple version that a coworker or sports partner could follow would also be helpful.",
+      "option_hints": [
+        "self-management only",
+        "include close family training",
+        "include family plus coworkers or exercise partners"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Including family or coworkers would expand the emergency protocol to add role-specific instructions and training steps.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal08_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.06,
+      "effective_weight": 0.018,
+      "criterion": "Family engagement and social dining strategies",
+      "explanation": "Assess whether the plan leverages his wife/child and dog walks for adherence, includes family-friendly recipes, shared goals, and tactics for social meals (hotpot with friends, work dinners) to reduce social friction and support long-term adherence.",
+      "selection_reason": "The query focuses on personal health management but does not determine whether the user wants family participation built into meals and routines, which would change whether the plan includes shared recipes, household routines, and social support strategies.",
+      "elicitation_target": "family participation preference",
+      "question_seed": "Do you want the plan designed mainly for your own habits, or should it actively involve your household in meals, routines, and support?",
+      "answer_seed": "I’d like it to involve my household where practical, especially shared meals and simple routines we can do together.",
+      "option_hints": [
+        "mostly individual plan",
+        "shared meals but individual exercise and monitoring",
+        "family-integrated meals and routines"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Family involvement would change whether the plan includes shared meals, household routines, and support strategies versus an individual-only plan.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal10_01",
+      "dimension_weight": 0.3,
+      "criterion_weight": 0.01,
+      "effective_weight": 0.003,
+      "criterion": "Operations-playbook communication style",
+      "explanation": "Determine whether the content uses concise checklists, timelines, decision trees, and quantified targets in an SOP-like format that matches Zhou’s managerial, efficiency-oriented cognition, improving usability and execution.",
+      "selection_reason": "The query asks for a phased actionable plan but does not specify whether the user wants a narrative health guide or a more operational playbook format, and that would materially alter the report's decision structure and usability.",
+      "elicitation_target": "report decision-structure preference",
+      "question_seed": "Would you prefer this health plan to read more like an SOP-style playbook with checklists and decision rules, or more like a traditional explanatory guide?",
+      "answer_seed": "I’d prefer an SOP-style playbook with concise checklists, thresholds, and clear if-then rules.",
+      "option_hints": [
+        "SOP-style playbook with decision trees",
+        "balanced mix of explanation and checklists",
+        "traditional explanatory guide"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This is primarily about presentation style of the report rather than changing the research content or recommendations.",
+        "discard_type": "formatting_preference"
+      }
+    },
+    {
+      "target_id": "cont09_01",
+      "dimension_weight": 0.16,
+      "criterion_weight": 0.03,
+      "effective_weight": 0.0048,
+      "criterion": "Cost-value and sustainability preferences reflected",
+      "explanation": "Confirm that choices consider high value-for-money (device tiers, strips/CGM costs, seasonal/local produce) and eco-friendly practices (e.g., reusable containers), aligning with his rational, sustainability-aware shopping behavior.",
+      "selection_reason": "The query asks for long-term management tools and resources but does not state whether sustainability considerations should actively shape recommendations, and that would affect product, food, and habit choices included in the plan.",
+      "elicitation_target": "sustainability preference in recommendations",
+      "question_seed": "Should the plan explicitly favor more sustainable choices when they are practical, such as reusable meal containers or lower-waste purchasing options?",
+      "answer_seed": "Yes, I’d like sustainability considered as long as it doesn’t make diabetes management less practical or much more expensive.",
+      "option_hints": [
+        "prioritize clinical effectiveness only",
+        "consider sustainability when convenient",
+        "actively favor sustainable options when trade-offs are reasonable"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "Sustainability would only lightly influence product or food examples without creating a major planning or recommendation branch.",
+        "discard_type": "no_real_branching_effect"
+      }
+    },
+    {
+      "target_id": "pres03_01",
+      "dimension_weight": 0.1,
+      "criterion_weight": 0.14,
+      "effective_weight": 0.014000000000000002,
+      "criterion": "Emergency protocol presented as quick‑reference",
+      "explanation": "Evaluate whether hypoglycemia handling is formatted as a one‑glance flow/step card with clear thresholds, bolded actions, and role cues (self vs family) to support rapid action under stress.",
+      "selection_reason": "The query requests emergency protocols but does not specify whether the user wants a standalone quick-reference artifact for urgent situations, which would change the structure and outputs of the report beyond ordinary prose guidance.",
+      "elicitation_target": "emergency quick-reference format preference",
+      "question_seed": "Would you like the hypoglycemia response steps included only in the main plan, or also distilled into a separate quick-reference card or flowchart?",
+      "answer_seed": "I’d like both—the full explanation in the plan and a one-glance emergency card I could save on my phone.",
+      "option_hints": [
+        "main plan only",
+        "main plan plus quick-reference card",
+        "flowchart-style emergency sheet for self and family"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This asks for an extra quick-reference artifact, which is a formatting/output preference rather than a strategic content branch.",
+        "discard_type": "formatting_preference"
+      }
+    },
+    {
+      "target_id": "pres05_01",
+      "dimension_weight": 0.1,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.012,
+      "criterion": "Phased roadmap and KPI‑style milestone presentation",
+      "explanation": "Assess whether the plan is segmented into time‑based phases (e.g., weeks/months) with milestone markers and a concise KPI box (targets like HbA1c, TIR ranges) aligning with a manager’s planning mindset.",
+      "selection_reason": "The query asks for a phased actionable plan but does not determine whether milestones should be presented primarily as time-based phases or KPI dashboards, and that choice would change the report's planning and tracking structure.",
+      "elicitation_target": "milestone presentation style",
+      "question_seed": "For the phased plan, would you rather see progress organized mainly by timeline phases, by KPI targets, or by a combination of both?",
+      "answer_seed": "A combination would be best—I want clear phases, but each phase should have a small KPI box with the targets I’m aiming for.",
+      "option_hints": [
+        "time-based phases first",
+        "KPI dashboard first",
+        "combined phase-plus-KPI format"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This only changes whether milestones are displayed as phases or KPI boxes, which is presentation rather than substantive planning direction.",
+        "discard_type": "formatting_preference"
+      }
+    },
+    {
+      "target_id": "acti05_01",
+      "dimension_weight": 0.44,
+      "criterion_weight": 0.16,
+      "effective_weight": 0.0704,
+      "criterion": "Action thresholds and escalation rules (data-driven adjustments and sick-day rules)",
+      "explanation": "Whether it gives clear numeric thresholds and ‘if‑then’ actions (e.g., when to reduce carb grams, add post‑meal walks, adjust meal timing), when to contact a clinician, how to handle sick days (hydration, ketone/glucose checks), and when urgent care is required.",
+      "selection_reason": "The query asks for emergency handling and long-term control but does not specify whether the user wants the plan to include sick-day management and escalation rules beyond routine hypoglycemia response, which would expand the action protocol scope and medical decision pathways.",
+      "elicitation_target": "scope of escalation protocols",
+      "question_seed": "Besides routine glucose control and hypoglycemia response, do you want the plan to include sick-day rules and clear thresholds for when to contact a clinician or seek urgent care?",
+      "answer_seed": "Yes, I want a broader action protocol that covers sick days and clear escalation thresholds, not just everyday management.",
+      "option_hints": [
+        "routine management and hypoglycemia only",
+        "include clinician-contact thresholds",
+        "include full sick-day and urgent-care escalation rules"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Including sick-day and escalation rules would materially expand the protocol beyond routine management and hypoglycemia handling.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "acti07_01",
+      "dimension_weight": 0.44,
+      "criterion_weight": 0.08,
+      "effective_weight": 0.0352,
+      "criterion": "Tool and resource readiness with local access paths",
+      "explanation": "Whether it lists concrete tools (apps, mini‑programs, devices), where to obtain them in China (JD/Tmall, pharmacy, hospital), brief setup guides, and pointers to local dietitians/diabetes clinics/community classes to minimize friction from plan to action.",
+      "selection_reason": "The query requests tools, resources, and technological solutions but does not specify whether the user also wants offline care resources such as clinics or dietitians included, and that would change the recommendation set and access pathways provided.",
+      "elicitation_target": "clinical resource inclusion preference",
+      "question_seed": "Should the recommendations focus mainly on self-management tools and apps, or also include pathways to clinicians, dietitians, and diabetes education resources?",
+      "answer_seed": "Please include both self-management tools and professional support options, especially if they help with long-term follow-through.",
+      "option_hints": [
+        "self-management tools only",
+        "tools plus clinician and dietitian options",
+        "full ecosystem including community education resources"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Including clinicians, dietitians, and education resources would broaden the recommendation set beyond self-management tools alone.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "acti08_01",
+      "dimension_weight": 0.44,
+      "criterion_weight": 0.08,
+      "effective_weight": 0.0352,
+      "criterion": "Cost and time efficiency with tiered options",
+      "explanation": "Whether it estimates one‑time and monthly costs (meters/strips vs CGM, apps), time commitments (meal prep, exercise, logging), and offers budget/value tiers so a rational spender can choose a sustainable path without compromising core management.",
+      "selection_reason": "The query asks for a comprehensive long-term plan but does not define the user's acceptable time burden, and different answers would change the intensity and sustainability of meal prep, exercise, monitoring, and logging recommendations.",
+      "elicitation_target": "acceptable weekly management effort",
+      "question_seed": "How much ongoing time and effort are you realistically willing to devote each week to meal prep, exercise, monitoring, and logging?",
+      "answer_seed": "I can commit to a moderate routine—some weekend prep and short daily actions are fine, but I don’t want a plan that feels like a second job.",
+      "option_hints": [
+        "minimal-effort essentials only",
+        "moderate sustainable routine",
+        "high-engagement optimization plan"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Acceptable effort level would change the intensity, burden, and sustainability of meal prep, exercise, monitoring, and logging recommendations.",
+        "discard_type": null
+      }
+    }
+  ],
+  "filtering_stats": {
+    "personalized_criteria_cnt": 35,
+    "selected_criteria_cnt": 14,
+    "filtered_criteria_cnt": 21,
+    "targets_cnt": 14,
+    "selected_criterion_ids": [
+      "goal02",
+      "goal03",
+      "goal04",
+      "goal05",
+      "goal06",
+      "goal07",
+      "goal08",
+      "goal10",
+      "cont09",
+      "pres03",
+      "pres05",
+      "acti05",
+      "acti07",
+      "acti08"
+    ],
+    "filtered_criterion_ids": [
+      "goal01",
+      "goal09",
+      "cont01",
+      "cont02",
+      "cont03",
+      "cont04",
+      "cont05",
+      "cont06",
+      "cont07",
+      "cont08",
+      "pres01",
+      "pres02",
+      "pres04",
+      "pres06",
+      "pres07",
+      "pres08",
+      "acti01",
+      "acti02",
+      "acti03",
+      "acti04",
+      "acti06"
+    ],
+    "targets_per_criterion": {
+      "goal02": 1,
+      "goal03": 1,
+      "goal04": 1,
+      "goal05": 1,
+      "goal06": 1,
+      "goal07": 1,
+      "goal08": 1,
+      "goal10": 1,
+      "cont09": 1,
+      "pres03": 1,
+      "pres05": 1,
+      "acti05": 1,
+      "acti07": 1,
+      "acti08": 1
+    },
+    "by_dimension": {
+      "goal_alignment": {
+        "criteria_cnt": 10,
+        "selected_criteria_cnt": 8,
+        "filtered_criteria_cnt": 2,
+        "targets_cnt": 8
+      },
+      "content_alignment": {
+        "criteria_cnt": 9,
+        "selected_criteria_cnt": 1,
+        "filtered_criteria_cnt": 8,
+        "targets_cnt": 1
+      },
+      "presentation_fit": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 2,
+        "filtered_criteria_cnt": 6,
+        "targets_cnt": 2
+      },
+      "actionability_practicality": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 3,
+        "filtered_criteria_cnt": 5,
+        "targets_cnt": 3
+      }
+    }
+  },
+  "valid_stats": {
+    "input_targets_cnt": 14,
+    "kept_targets_cnt": 8,
+    "discarded_targets_cnt": 6,
+    "essential_targets_cnt": 4,
+    "keep_target_ids": [
+      "goal02_01",
+      "goal05_01",
+      "goal06_01",
+      "goal07_01",
+      "goal08_01",
+      "acti05_01",
+      "acti07_01",
+      "acti08_01"
+    ],
+    "discard_target_ids": [
+      "goal03_01",
+      "goal04_01",
+      "goal10_01",
+      "cont09_01",
+      "pres03_01",
+      "pres05_01"
+    ],
+    "essential_target_ids": [
+      "goal02_01",
+      "goal05_01",
+      "acti05_01",
+      "acti08_01"
+    ],
+    "discard_type_counts": {
+      "topic_emphasis_only": 1,
+      "workflow_preference": 1,
+      "formatting_preference": 3,
+      "no_real_branching_effect": 1
+    },
+    "by_criterion": {
+      "goal02": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal03": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal04": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal05": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal06": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "goal07": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "goal08": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "goal10": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "cont09": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "pres03": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "pres05": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti05": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "acti07": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "acti08": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      }
+    },
+    "by_decision": {
+      "KEEP": 8,
+      "DISCARD": 6,
+      "IS_ESSENTIAL": 4
+    }
+  }
+}

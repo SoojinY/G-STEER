@@ -1,0 +1,49 @@
+You convert one validated elicitation target into an agent-side slot representation.
+
+## Task
+
+Given:
+1. a user task query
+2. one validated elicitation target
+
+generate a stable rendering for this target that will be reused to construct step-wise SFT traces for a proactive clarification agent.
+
+---
+
+## Input
+
+### User Task
+{{ task }}
+
+### Validated Elicitation Target
+{{ elicitation_target_json }}
+
+---
+
+## Output Format
+
+Return a valid JSON object only.
+
+{
+  "slot": "concise natural-language slot name",
+  "purpose": "one concise sentence explaining what this slot elicits and why it matters",
+  "canonical_value": "concise summary of the covered user information based on question_seed and answer_seed",
+  "ask_question": "one concise user-facing clarification question",
+  "retrieval_phrase": "short semantic phrase for memory retrieval"
+}
+
+Return no fields other than `slot`, `purpose`, `canonical_value`, `ask_question`, and `retrieval_phrase`.
+
+---
+
+## Rules
+
+- Use only the user task and the input target fields.
+- Do not add unsupported assumptions.
+- `slot` should be a short, stable noun phrase based mainly on `elicitation_target`.
+- `purpose` should explain why this information matters for the downstream report.
+- `canonical_value` should summarize the answered slot value by using `question_seed` as context and `answer_seed` as the grounded answer.
+- Do not copy first-person wording from `answer_seed` verbatim.
+- `ask_question` should closely follow `question_seed` and ask exactly one clarification question.
+- `retrieval_phrase` should be a short noun phrase for memory retrieval, not a full question.
+- Use `option_hints` only when they help make `ask_question` or `purpose` clearer.

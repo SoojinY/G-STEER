@@ -1,0 +1,88 @@
+Update online user memory after one completed clarification trajectory.
+
+Your tasks:
+1. Select covered slots worth storing as future retrieval memories.
+2. Decide whether to update the reusable user profile.
+
+---
+
+## Input
+
+### User Task
+{{ user_task }}
+
+### Current Reusable Profile Context
+{{ current_profile_context_json }}
+
+### Dialogue History
+{{ dialogue_history_json }}
+
+### Final Covered Slots
+{{ covered_slots_json }}
+
+
+---
+
+## Memory Selection Rules
+
+Select only covered slots that are all of the following:
+- directly supported by the trajectory evidence,
+- user-specific,
+- likely to help future clarification or personalization,
+- not already captured by the current reusable profile context,
+- not merely generic task wording or assistant advice.
+
+Prefer stable preferences, durable constraints, user background, recurring goals,
+decision criteria, tolerance levels, and reusable contextual facts.
+
+Do not select uncovered slots, weakly supported information, one-time details,
+temporary decisions/dates unless durable, unnecessary sensitive information, or
+assistant advice.
+
+The training code will store selected slots using their existing slot names,
+purposes, and values. Output slot ids only; do not rewrite values or memory text.
+
+---
+
+## Profile Update Rules
+
+Update the profile only when selected memories support a durable, broadly
+reusable user-level pattern. A single selected memory is enough if it clearly
+expresses a stable preference, constraint, background, or decision style.
+If selected supporting slots conflict with the current reusable profile context,
+prefer the newly observed slot evidence and write a revised profile that
+reflects the newer information.
+
+If the updated profile still relies on previous evidence, include the relevant
+ids from Current Reusable Profile Context.supporting_slot_ids together with any
+new selected slot ids in profile_update.supporting_slot_ids.
+
+Do not update for narrow task-specific details, combine unrelated facts into one
+profile sentence, or overgeneralize from weak evidence. If the current profile is
+already better than any supported update, output NO_REUSABLE_PROFILE_UPDATE.
+
+---
+
+## Output Format
+
+Return exactly one valid JSON object.
+
+{
+  "selected_slot_ids": ["slot id from Final Covered Slots"],
+  "profile_update": {
+    "profile_memory": "one sentence or NO_REUSABLE_PROFILE_UPDATE",
+    "supporting_slot_ids": ["slot id"],
+    "confidence": "high | medium | low"
+  }
+}
+
+---
+
+## Output Rules
+
+- Return JSON only. Do not include markdown.
+- selected_slot_ids may be empty; every entry must appear in Final Covered Slots.
+- profile_memory must be exactly one sentence unless it is NO_REUSABLE_PROFILE_UPDATE.
+- supporting_slot_ids must reference selected_slot_ids and/or Current Reusable Profile Context.supporting_slot_ids.
+- If selected_slot_ids is empty, profile_memory must be NO_REUSABLE_PROFILE_UPDATE.
+- If profile_memory is NO_REUSABLE_PROFILE_UPDATE, supporting_slot_ids must be [] and confidence must be low.

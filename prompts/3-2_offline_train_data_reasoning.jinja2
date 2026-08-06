@@ -1,0 +1,63 @@
+You generate the planning reasoning for one step of a proactive clarification agent.
+
+## Task
+
+Given:
+1. the user task query
+2. the current active slots
+3. the plan scaffold for this step
+4. the execution type
+
+write the agent's planning reasoning for this step. 
+The current active slots are already constructed from the trajectory scaffold.
+Do not add, remove, rename, or modify active slots.
+
+---
+
+## Input
+
+### User Task
+{{ task }}
+
+### Current Active Slots
+{{ current_active_slot_json_list }}
+
+### Plan Scaffold
+
+Covered slots in this step:
+{{ covered_slot_json_list }}
+
+Newly activated slots in this step:
+{{ newly_activated_slot_json_list }}
+
+Action target slots:
+{{ action_target_slot_json_list }}
+
+Execution Type:
+{{ action_type }}
+
+---
+
+## Output
+
+Return only the reasoning text.
+Write 2-4 sentences.
+Do not return JSON, bullets, labels, or explanations outside the reasoning.
+
+---
+
+## Rules
+
+- Follow the given Execution Type.
+- Use only the information provided in Current Active Slots and Plan Scaffold.
+- If `Current Active Slots` is empty, treat this as the initial planning step and explain why the newly activated slots are needed.
+- Do not mention target ids.
+- Do not generate the action text.
+- Do not modify or restate the full active slot list.
+- First mention newly covered information when applicable.
+- Then mention important remaining uncovered information.
+- Mention newly activated slots when they affect the next action.
+- If Execution Type is `RETRIEVE`, explain that the newly activated action target slots are being checked in user memory before asking the user.
+- If Execution Type is `ASK`, explain that the action target slot remains uncovered after memory checking and should therefore be asked directly.
+- Do not say all information is collected while any active slot remains uncovered.
+- Do not introduce unsupported details.

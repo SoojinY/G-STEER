@@ -2,22 +2,30 @@
 # -*- coding: utf-8 -*-
 
 import argparse
-import json
-import random
-import re
-from collections import deque
+import time
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
-from jinja2 import Template
-
-
-DEFAULT_INPUT_DIR = "/lustre/soojiny/User-DR/data/elicitation_target_valid_gpt"
-DEFAULT_PROMPT = (
-    "/lustre/soojiny/User-DR/prompts/2_intent_elicitation_graph_construction.jinja2"
+from utils import common
+from utils import graph as graph_utils
+from utils.llm import OpenAIBackend
+from utils.openai_batch import (
+    DEFAULT_BATCH_COMPLETION_WINDOW,
+    DEFAULT_BATCH_POLL_INTERVAL,
+    build_batch_request,
+    read_batch_text_results,
+    sanitize_custom_id,
+    submit_and_wait_batch,
+    write_batch_requests,
 )
-DEFAULT_OUTPUT_DIR = "/lustre/soojiny/User-DR/data/intent_elicitation_graph"
-DEFAULT_MODEL_PATH = "Qwen/Qwen2.5-32B-Instruct"
+from utils.paths import package_root
+
+
+PROJECT_ROOT = package_root()
+DEFAULT_INPUT_DIR = PROJECT_ROOT / "data/elicitation_targets_valid"
+DEFAULT_PROMPT = PROJECT_ROOT / "prompts/2_intent_elicitation_graph_construction.jinja2"
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data/intent_elicitation_graphs"
+DEFAULT_GPT_MODEL = "gpt-5.4"
 
 SYSTEM_PROMPT = (
     "You are a careful Intent Elicitation Graph construction assistant. "
@@ -30,34 +38,31 @@ PROMPT_TARGET_FIELDS = [
     "question_seed",
     "answer_seed",
     "option_hints",
-    "effective_weight",
+    "is_essential",
 ]
 
-GRAPH_NODE_FIELDS = ["id", "is_essential", "can_activate_late", "next_node_ids"]
+MODEL_GRAPH_NODE_FIELDS = ["id", "can_activate_late", "next_node_ids"]
+OUTPUT_GRAPH_NODE_FIELDS = ["id", "is_essential", "can_activate_late", "next_node_ids"]
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description=(
-            "Build instance-level Intent Elicitation Graphs from validated "
-            "elicitation target JSON files."
-        ),
+        description="Build Intent Elicitation Graphs from validated target JSON files.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
         "--input-dir",
-        type=str,
+        type=Path,
         default=DEFAULT_INPUT_DIR,
         help="Directory containing validated {instance_id}.json files.",
     )
-    parser.add_argument("--prompt", type=str, default=DEFAULT_PROMPT, help="Jinja2 prompt.")
+    parser.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT, help="Jinja2 prompt.")
     parser.add_argument(
         "--output-dir",
-        type=str,
+        type=Path,
         default=DEFAULT_OUTPUT_DIR,
         help="Directory for graph {instance_id}.json outputs and run summary.",
     )
-    parser.add_argument("--model-path", type=str, default=DEFAULT_MODEL_PATH, help="HF model.")
     parser.add_argument(
         "--sample-k",
         type=int,
@@ -65,22 +70,69 @@ def parse_args() -> argparse.Namespace:
         help="Number of files to process; use a negative value for all files.",
     )
     parser.add_argument(
-        "--shuffle",
-        action="store_true",
-        help="Shuffle files before taking --sample-k.",
-    )
-    parser.add_argument("--seed", type=int, default=42, help="Random seed for --shuffle.")
-    parser.add_argument(
         "--overwrite",
         action="store_true",
         help="Regenerate outputs that already exist.",
     )
+
+    parser.add_argument("--model", type=str, default=DEFAULT_GPT_MODEL, help="GPT model.")
     parser.add_argument(
-        "--max-new-tokens",
+        "--api-key",
+        type=str,
+        default=None,
+        help="OpenAI API key. Defaults to OPENAI_API_KEY.",
+    )
+    parser.add_argument(
+        "--base-url",
+        type=str,
+        default=None,
+        help="OpenAI-compatible API base URL. Defaults to BASE_URL or official OpenAI.",
+    )
+    parser.add_argument(
+        "--max-output-tokens",
         type=int,
         default=4096,
-        help="Generation token budget.",
+        help="GPT output token budget.",
     )
+    parser.add_argument(
+        "--use-chat-completions",
+        action="store_true",
+        help="Use Chat Completions instead of the Responses API for GPT.",
+    )
+    parser.add_argument(
+        "--batch",
+        default=False,
+        action=argparse.BooleanOptionalAction,
+        help="Use the OpenAI Batch API for GPT graph construction.",
+    )
+    parser.add_argument(
+        "--batch-completion-window",
+        type=str,
+        default=DEFAULT_BATCH_COMPLETION_WINDOW,
+        help="OpenAI Batch API completion window.",
+    )
+    parser.add_argument(
+        "--batch-poll-interval",
+        type=int,
+        default=DEFAULT_BATCH_POLL_INTERVAL,
+        help="Seconds between Batch API status checks.",
+    )
+    parser.add_argument(
+        "--batch-job-dir",
+        type=str,
+        default=None,
+        help="Directory for GPT Batch API request/output JSONL artifacts.",
+    )
+    parser.add_argument(
+        "--batch-chunk-size",
+        type=int,
+        default=50,
+        help=(
+            "Maximum number of graph requests per Batch API job. "
+            "Use <=0 to submit all pending requests as one batch."
+        ),
+    )
+
     parser.add_argument("--temperature", type=float, default=0.0, help="Sampling temperature.")
     parser.add_argument("--top-p", type=float, default=1.0, help="Nucleus sampling value.")
     parser.add_argument(
@@ -89,152 +141,13 @@ def parse_args() -> argparse.Namespace:
         default=2,
         help="Maximum LLM retries after a validation failure.",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    args.backend = "gpt"
+    return args
 
 
-class QwenBackend:
-    def __init__(
-        self,
-        model_name_or_path: str,
-        max_new_tokens: int = 4096,
-        temperature: float = 0.0,
-        top_p: float = 1.0,
-    ):
-        try:
-            import torch
-            from transformers import AutoModelForCausalLM, AutoTokenizer
-        except ImportError as exc:
-            raise ImportError(
-                "QwenBackend requires both torch and transformers to be installed "
-                "in the current Python environment."
-            ) from exc
-
-        self.torch = torch
-        self.max_new_tokens = max_new_tokens
-        self.temperature = temperature
-        self.top_p = top_p
-
-        self.tokenizer = AutoTokenizer.from_pretrained(
-            model_name_or_path,
-            trust_remote_code=True,
-        )
-        self.model = AutoModelForCausalLM.from_pretrained(
-            model_name_or_path,
-            torch_dtype="auto",
-            device_map="auto",
-            trust_remote_code=True,
-        )
-
-    def generate(self, system_prompt: str, user_prompt: str) -> str:
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ]
-        prompt_text = self.tokenizer.apply_chat_template(
-            messages,
-            tokenize=False,
-            add_generation_prompt=True,
-        )
-        inputs = self.tokenizer(prompt_text, return_tensors="pt")
-        inputs = {key: value.to(self.model.device) for key, value in inputs.items()}
-
-        gen_kwargs: Dict[str, Any] = {
-            "max_new_tokens": self.max_new_tokens,
-            "do_sample": self.temperature > 0,
-            "top_p": self.top_p,
-            "pad_token_id": self.tokenizer.eos_token_id,
-            "eos_token_id": self.tokenizer.eos_token_id,
-        }
-        if self.temperature > 0:
-            gen_kwargs["temperature"] = self.temperature
-
-        with self.torch.no_grad():
-            outputs = self.model.generate(**inputs, **gen_kwargs)
-
-        input_len = inputs["input_ids"].shape[-1]
-        gen_ids = outputs[0][input_len:]
-        return self.tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
-
-
-def read_json(path: Path) -> Dict[str, Any]:
-    with path.open("r", encoding="utf-8") as file:
-        obj = json.load(file)
-    if not isinstance(obj, dict):
-        raise ValueError(f"Input file must contain a JSON object: {path}")
-    return obj
-
-
-def write_json(path: Path, obj: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as file:
-        json.dump(obj, file, ensure_ascii=False, indent=2)
-
-
-def write_jsonl(path: Path, rows: Iterable[Dict[str, Any]]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as file:
-        for row in rows:
-            file.write(json.dumps(row, ensure_ascii=False) + "\n")
-
-
-def read_text(path: str) -> str:
-    with open(path, "r", encoding="utf-8") as file:
-        return file.read()
-
-
-def clip(text: str, n: int = 500) -> str:
-    return text if len(text) <= n else text[:n] + " ..."
-
-
-def input_sort_key(path: Path) -> Any:
-    stem = path.stem
-    if stem.isdigit():
-        return (0, int(stem))
-    return (1, stem)
-
-
-def list_input_paths(input_dir: Path) -> List[Path]:
-    if not input_dir.exists():
-        raise FileNotFoundError(f"Input directory does not exist: {input_dir}")
-    paths = [
-        path
-        for path in input_dir.glob("*.json")
-        if path.is_file() and not path.name.startswith("_")
-    ]
-    return sorted(paths, key=input_sort_key)
-
-
-def select_paths(
-    paths: List[Path],
-    sample_k: int,
-    *,
-    shuffle: bool,
-    seed: int,
-) -> List[Path]:
-    selected = list(paths)
-    if shuffle:
-        rng = random.Random(seed)
-        rng.shuffle(selected)
-    if sample_k < 0:
-        return selected
-    return selected[:sample_k]
-
-
-def render_prompt(
-    template_text: str,
-    *,
-    task_query: str,
-    elicitation_targets: List[Dict[str, Any]],
-) -> str:
-    template = Template(template_text)
-    return template.render(
-        task_query=task_query,
-        elicitation_targets_json=json.dumps(
-            elicitation_targets,
-            ensure_ascii=False,
-            indent=2,
-        ),
-    )
+def model_label(args: argparse.Namespace) -> str:
+    return args.model
 
 
 def keep_targets_from_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -248,8 +161,10 @@ def keep_targets_from_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
         if not isinstance(target, dict):
             raise ValueError(f"Target #{index} must be a JSON object.")
 
-        validation = target.get("validation")
-        if not isinstance(validation, dict) or validation.get("decision") != "KEEP":
+        target_validation = target.get("validation")
+        if not isinstance(target_validation, dict):
+            raise ValueError(f"Target #{index} is missing validation.")
+        if target_validation.get("decision") != "KEEP":
             continue
 
         target_id = target.get("target_id")
@@ -260,8 +175,17 @@ def keep_targets_from_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
             raise ValueError(f"Duplicate KEEP target_id: {target_id}")
         seen_ids.add(target_id)
 
+        is_essential = target_validation.get("is_essential")
+        if not isinstance(is_essential, bool):
+            raise ValueError(
+                f"KEEP target {target_id} validation.is_essential must be boolean."
+            )
+
         prompt_target: Dict[str, Any] = {"target_id": target_id}
         for field in PROMPT_TARGET_FIELDS[1:]:
+            if field == "is_essential":
+                prompt_target[field] = is_essential
+                continue
             if field not in target:
                 raise ValueError(f"KEEP target {target_id} is missing field {field!r}.")
             prompt_target[field] = target[field]
@@ -277,55 +201,15 @@ def keep_targets_from_payload(payload: Dict[str, Any]) -> List[Dict[str, Any]]:
     return prompt_targets
 
 
-def try_parse_json_array(text: str) -> Optional[List[Any]]:
-    text = text.strip()
-    if not text:
-        return None
-
-    for candidate in json_candidates(text):
-        for repaired_candidate in syntax_candidate_variants(candidate):
-            try:
-                parsed = json.loads(repaired_candidate)
-            except Exception:
-                continue
-            if isinstance(parsed, list):
-                return parsed
-    return None
+def essential_by_id(prompt_targets: List[Dict[str, Any]]) -> Dict[str, bool]:
+    return {target["target_id"]: bool(target["is_essential"]) for target in prompt_targets}
 
 
-def json_candidates(text: str) -> Iterable[str]:
-    yield text
-
-    fenced_matches = re.findall(
-        r"```(?:json)?\s*(.*?)```",
-        text,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
-    for fenced in fenced_matches:
-        yield fenced.strip()
-
-    first_array = text.find("[")
-    last_array = text.rfind("]")
-    if first_array != -1 and last_array != -1 and last_array > first_array:
-        yield text[first_array : last_array + 1]
-
-
-def syntax_candidate_variants(candidate: str) -> Iterable[str]:
-    yield candidate
-
-    without_trailing_commas = re.sub(r",\s*([}\]])", r"\1", candidate)
-    if without_trailing_commas != candidate:
-        yield without_trailing_commas
-
-    without_duplicate_commas = re.sub(r",\s*,+", ",", without_trailing_commas)
-    if without_duplicate_commas not in {candidate, without_trailing_commas}:
-        yield without_duplicate_commas
-
-
-def normalize_graph_nodes(
+def normalize_model_graph_nodes(
     parsed_nodes: List[Any],
     *,
     expected_target_ids: List[str],
+    target_is_essential: Dict[str, bool],
 ) -> List[Dict[str, Any]]:
     expected_set = set(expected_target_ids)
     node_by_id: Dict[str, Dict[str, Any]] = {}
@@ -338,7 +222,7 @@ def normalize_graph_nodes(
             f"{len(parsed_nodes)} != {len(expected_target_ids)}"
         )
 
-    required_keys = set(GRAPH_NODE_FIELDS)
+    required_keys = set(MODEL_GRAPH_NODE_FIELDS)
     for index, node in enumerate(parsed_nodes, start=1):
         if not isinstance(node, dict):
             raise ValueError(f"Graph node #{index} must be a JSON object.")
@@ -347,59 +231,125 @@ def normalize_graph_nodes(
             missing = sorted(required_keys - node_keys)
             extra = sorted(node_keys - required_keys)
             raise ValueError(
-                f"Graph node #{index} must contain exactly {GRAPH_NODE_FIELDS}; "
+                f"Graph node #{index} must contain exactly {MODEL_GRAPH_NODE_FIELDS}; "
                 f"missing={missing}, extra={extra}"
             )
 
-        node_id = node.get("id")
-        if not isinstance(node_id, str) or not node_id.strip():
-            raise ValueError(f"Graph node #{index} is missing a non-empty id.")
-        node_id = node_id.strip()
-        if node_id not in expected_set:
-            raise ValueError(f"Graph node #{index} has unknown id: {node_id}")
-        if node_id in node_by_id:
-            raise ValueError(f"Duplicate graph node id: {node_id}")
+        node_id = normalized_node_id(node, index, expected_set, node_by_id)
+        node_by_id[node_id] = {
+            "id": node_id,
+            "is_essential": target_is_essential[node_id],
+            "can_activate_late": normalized_can_activate_late(node, node_id),
+            "next_node_ids": normalized_next_node_ids(node, node_id, expected_set),
+        }
 
+    return normalized_nodes_in_input_order(node_by_id, expected_target_ids)
+
+
+def normalize_existing_graph_nodes(
+    nodes: List[Any],
+    *,
+    expected_target_ids: List[str],
+    target_is_essential: Dict[str, bool],
+) -> List[Dict[str, Any]]:
+    expected_set = set(expected_target_ids)
+    node_by_id: Dict[str, Dict[str, Any]] = {}
+
+    if len(nodes) != len(expected_target_ids):
+        raise ValueError(
+            "Existing graph node count does not match KEEP target count: "
+            f"{len(nodes)} != {len(expected_target_ids)}"
+        )
+
+    required_keys = set(OUTPUT_GRAPH_NODE_FIELDS)
+    for index, node in enumerate(nodes, start=1):
+        if not isinstance(node, dict):
+            raise ValueError(f"Graph node #{index} must be a JSON object.")
+        node_keys = set(node.keys())
+        if node_keys != required_keys:
+            missing = sorted(required_keys - node_keys)
+            extra = sorted(node_keys - required_keys)
+            raise ValueError(
+                f"Graph node #{index} must contain exactly {OUTPUT_GRAPH_NODE_FIELDS}; "
+                f"missing={missing}, extra={extra}"
+            )
+
+        node_id = normalized_node_id(node, index, expected_set, node_by_id)
         is_essential = node.get("is_essential")
         if not isinstance(is_essential, bool):
             raise ValueError(f"Graph node {node_id} is_essential must be boolean.")
-
-        can_activate_late = node.get("can_activate_late")
-        if not isinstance(can_activate_late, bool):
-            raise ValueError(f"Graph node {node_id} can_activate_late must be boolean.")
-
-        raw_next_node_ids = node.get("next_node_ids")
-        if not isinstance(raw_next_node_ids, list):
-            raise ValueError(f"Graph node {node_id} next_node_ids must be a list.")
-
-        next_node_ids: List[str] = []
-        seen_next: Set[str] = set()
-        for raw_child_id in raw_next_node_ids:
-            if not isinstance(raw_child_id, str) or not raw_child_id.strip():
-                raise ValueError(
-                    f"Graph node {node_id} next_node_ids must contain strings only."
-                )
-            child_id = raw_child_id.strip()
-            if child_id == node_id:
-                raise ValueError(f"Graph node {node_id} contains a self-loop.")
-            if child_id not in expected_set:
-                raise ValueError(
-                    f"Graph node {node_id} references unknown child id: {child_id}"
-                )
-            if child_id in seen_next:
-                continue
-            seen_next.add(child_id)
-            next_node_ids.append(child_id)
+        if is_essential != target_is_essential[node_id]:
+            raise ValueError(
+                f"Graph node {node_id} is_essential={is_essential} does not match "
+                f"validation value {target_is_essential[node_id]}."
+            )
 
         node_by_id[node_id] = {
             "id": node_id,
             "is_essential": is_essential,
-            "can_activate_late": can_activate_late,
-            "next_node_ids": next_node_ids,
+            "can_activate_late": normalized_can_activate_late(node, node_id),
+            "next_node_ids": normalized_next_node_ids(node, node_id, expected_set),
         }
 
-    missing_ids = expected_set - set(node_by_id)
-    invented_ids = set(node_by_id) - expected_set
+    return normalized_nodes_in_input_order(node_by_id, expected_target_ids)
+
+
+def normalized_node_id(
+    node: Dict[str, Any],
+    index: int,
+    expected_set: Set[str],
+    node_by_id: Dict[str, Dict[str, Any]],
+) -> str:
+    node_id = node.get("id")
+    if not isinstance(node_id, str) or not node_id.strip():
+        raise ValueError(f"Graph node #{index} is missing a non-empty id.")
+    node_id = node_id.strip()
+    if node_id not in expected_set:
+        raise ValueError(f"Graph node #{index} has unknown id: {node_id}")
+    if node_id in node_by_id:
+        raise ValueError(f"Duplicate graph node id: {node_id}")
+    return node_id
+
+
+def normalized_can_activate_late(node: Dict[str, Any], node_id: str) -> bool:
+    can_activate_late = node.get("can_activate_late")
+    if not isinstance(can_activate_late, bool):
+        raise ValueError(f"Graph node {node_id} can_activate_late must be boolean.")
+    return can_activate_late
+
+
+def normalized_next_node_ids(
+    node: Dict[str, Any],
+    node_id: str,
+    expected_set: Set[str],
+) -> List[str]:
+    raw_next_node_ids = node.get("next_node_ids")
+    if not isinstance(raw_next_node_ids, list):
+        raise ValueError(f"Graph node {node_id} next_node_ids must be a list.")
+
+    next_node_ids: List[str] = []
+    seen_next: Set[str] = set()
+    for raw_child_id in raw_next_node_ids:
+        if not isinstance(raw_child_id, str) or not raw_child_id.strip():
+            raise ValueError(f"Graph node {node_id} next_node_ids must contain strings only.")
+        child_id = raw_child_id.strip()
+        if child_id == node_id:
+            raise ValueError(f"Graph node {node_id} contains a self-loop.")
+        if child_id not in expected_set:
+            raise ValueError(f"Graph node {node_id} references unknown child id: {child_id}")
+        if child_id in seen_next:
+            continue
+        seen_next.add(child_id)
+        next_node_ids.append(child_id)
+    return next_node_ids
+
+
+def normalized_nodes_in_input_order(
+    node_by_id: Dict[str, Dict[str, Any]],
+    expected_target_ids: List[str],
+) -> List[Dict[str, Any]]:
+    missing_ids = set(expected_target_ids) - set(node_by_id)
+    invented_ids = set(node_by_id) - set(expected_target_ids)
     if missing_ids or invented_ids:
         raise ValueError(
             "Graph node ids do not match KEEP target ids: "
@@ -407,106 +357,122 @@ def normalize_graph_nodes(
         )
 
     normalized_nodes = [node_by_id[target_id] for target_id in expected_target_ids]
-    assert_dag(normalized_nodes)
+    graph_utils.assert_dag(normalized_nodes)
     return normalized_nodes
-
-
-def assert_dag(nodes: List[Dict[str, Any]]) -> None:
-    node_ids = [node["id"] for node in nodes]
-    indegree = {node_id: 0 for node_id in node_ids}
-    adjacency = {node["id"]: list(node["next_node_ids"]) for node in nodes}
-
-    for source_id, child_ids in adjacency.items():
-        for child_id in child_ids:
-            if child_id not in indegree:
-                raise ValueError(f"Unknown child id in graph: {source_id} -> {child_id}")
-            indegree[child_id] += 1
-
-    queue = deque([node_id for node_id in node_ids if indegree[node_id] == 0])
-    visited_count = 0
-    while queue:
-        node_id = queue.popleft()
-        visited_count += 1
-        for child_id in adjacency[node_id]:
-            indegree[child_id] -= 1
-            if indegree[child_id] == 0:
-                queue.append(child_id)
-
-    if visited_count != len(node_ids):
-        cycle_nodes = sorted(node_id for node_id, degree in indegree.items() if degree > 0)
-        raise ValueError(f"Graph must be a DAG; cycle detected around: {cycle_nodes}")
-
-
-def compute_start_node_ids(nodes: List[Dict[str, Any]]) -> List[str]:
-    incoming_ids: Set[str] = set()
-    for node in nodes:
-        incoming_ids.update(node["next_node_ids"])
-    return [node["id"] for node in nodes if node["id"] not in incoming_ids]
 
 
 def build_graph_payload(
     source_payload: Dict[str, Any],
     nodes: List[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    return {
-        "instance_id": source_payload.get("instance_id"),
-        "domain": source_payload.get("domain"),
-        "task_id": source_payload.get("task_id"),
-        "user_id": source_payload.get("user_id"),
-        "task": source_payload.get("task"),
-        "graph": {
-            "node_cnt": len(nodes),
-            "start_node_ids": compute_start_node_ids(nodes),
-            "nodes": nodes,
-        },
-    }
+    return graph_utils.build_graph_payload(
+        source_payload,
+        nodes,
+        include_backbone_subgraph=True,
+    )
 
 
-def valid_existing_output(path: Path, expected_target_ids: List[str]) -> bool:
+def normalized_existing_payload(
+    *,
+    output_obj: Dict[str, Any],
+    source_payload: Dict[str, Any],
+    expected_target_ids: List[str],
+    target_is_essential: Dict[str, bool],
+) -> Dict[str, Any]:
+    graph_obj = output_obj.get("graph")
+    if not isinstance(graph_obj, dict):
+        raise ValueError("Existing output is missing graph object.")
+    nodes = graph_obj.get("nodes")
+    if not isinstance(nodes, list):
+        raise ValueError("Existing graph is missing nodes list.")
+
+    normalized_nodes = normalize_existing_graph_nodes(
+        nodes,
+        expected_target_ids=expected_target_ids,
+        target_is_essential=target_is_essential,
+    )
+    expected_payload = build_graph_payload(source_payload, normalized_nodes)
+    expected_graph = expected_payload["graph"]
+    if graph_obj.get("node_cnt") != expected_graph["node_cnt"]:
+        raise ValueError("Existing graph node_cnt is stale.")
+    if graph_obj.get("start_node_ids") != expected_graph["start_node_ids"]:
+        raise ValueError("Existing graph start_node_ids is stale.")
+    return expected_payload
+
+
+def valid_existing_output(
+    path: Path,
+    source_payload: Dict[str, Any],
+    expected_target_ids: List[str],
+    target_is_essential: Dict[str, bool],
+) -> bool:
     try:
-        obj = read_json(path)
-        graph = obj.get("graph")
-        if not isinstance(graph, dict):
-            return False
-        nodes = graph.get("nodes")
-        if not isinstance(nodes, list):
-            return False
-        normalized_nodes = normalize_graph_nodes(
-            nodes,
+        output_obj = common.read_json(path)
+        expected_payload = normalized_existing_payload(
+            output_obj=output_obj,
+            source_payload=source_payload,
             expected_target_ids=expected_target_ids,
+            target_is_essential=target_is_essential,
         )
         return (
-            graph.get("node_cnt") == len(normalized_nodes)
-            and graph.get("start_node_ids") == compute_start_node_ids(normalized_nodes)
+            "backbone_subgraph" in output_obj
+            and output_obj.get("backbone_subgraph") == expected_payload["backbone_subgraph"]
         )
     except Exception:
         return False
+
+
+def backfill_existing_output(
+    path: Path,
+    source_payload: Dict[str, Any],
+    expected_target_ids: List[str],
+    target_is_essential: Dict[str, bool],
+) -> Optional[Dict[str, Any]]:
+    try:
+        output_obj = common.read_json(path)
+        expected_payload = normalized_existing_payload(
+            output_obj=output_obj,
+            source_payload=source_payload,
+            expected_target_ids=expected_target_ids,
+            target_is_essential=target_is_essential,
+        )
+    except Exception:
+        return None
+
+    if (
+        "backbone_subgraph" not in output_obj
+        or output_obj.get("backbone_subgraph") != expected_payload["backbone_subgraph"]
+    ):
+        common.write_json(path, expected_payload)
+    return expected_payload
 
 
 def generate_graph_for_payload(
     *,
     payload: Dict[str, Any],
     template_text: str,
-    backend: QwenBackend,
+    backend: Any,
 ) -> Tuple[Dict[str, Any], str, str]:
     prompt_targets = keep_targets_from_payload(payload)
     expected_target_ids = [target["target_id"] for target in prompt_targets]
+    target_is_essential = essential_by_id(prompt_targets)
     if not expected_target_ids:
         return build_graph_payload(payload, []), "", ""
 
-    prompt = render_prompt(
+    prompt = common.render_prompt(
         template_text,
         task_query=str(payload.get("task", "")),
         elicitation_targets=prompt_targets,
     )
     raw_output = backend.generate(SYSTEM_PROMPT, prompt)
-    parsed_nodes = try_parse_json_array(raw_output)
+    parsed_nodes = common.try_parse_json_array(raw_output)
     if parsed_nodes is None:
         raise ValueError("Model output is not a valid JSON array.")
 
-    normalized_nodes = normalize_graph_nodes(
+    normalized_nodes = normalize_model_graph_nodes(
         parsed_nodes,
         expected_target_ids=expected_target_ids,
+        target_is_essential=target_is_essential,
     )
     return build_graph_payload(payload, normalized_nodes), prompt, raw_output
 
@@ -517,6 +483,8 @@ def result_row(
     valid: bool,
     skipped: bool,
     output_path: Path,
+    backend: str,
+    model: str,
     node_count: int,
     attempt_count: int,
     error: Optional[str],
@@ -526,64 +494,388 @@ def result_row(
         "valid": valid,
         "skipped": skipped,
         "output_path": str(output_path),
+        "backend": backend,
+        "model": model,
         "node_count": node_count,
         "attempt_count": attempt_count,
         "error": error,
     }
 
 
+def build_backend(args: argparse.Namespace) -> OpenAIBackend:
+    return OpenAIBackend(
+        model=args.model,
+        api_key=args.api_key,
+        base_url=args.base_url,
+        max_output_tokens=args.max_output_tokens,
+        temperature=args.temperature,
+        top_p=args.top_p,
+        use_chat_completions=args.use_chat_completions,
+    )
+
+
+def prepare_batch_records(
+    *,
+    input_paths: List[Path],
+    pending_paths: List[Path],
+    source_payloads: Dict[Path, Dict[str, Any]],
+    template_text: str,
+    output_dir: Path,
+    backend: OpenAIBackend,
+    args: argparse.Namespace,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    records: List[Dict[str, Any]] = []
+    results: List[Dict[str, Any]] = []
+    model = model_label(args)
+    total = len(input_paths)
+    pending_path_set = set(pending_paths)
+    for display_index, input_path in enumerate(input_paths, start=1):
+        if input_path not in pending_path_set:
+            continue
+
+        payload = source_payloads[input_path]
+        instance_id = payload.get("instance_id", input_path.stem)
+        output_path = output_dir / input_path.name
+        print(f"[{display_index}/{total}] preparing graph batch request {instance_id}")
+        try:
+            prompt_targets = keep_targets_from_payload(payload)
+            expected_target_ids = [target["target_id"] for target in prompt_targets]
+            target_is_essential = essential_by_id(prompt_targets)
+            if not expected_target_ids:
+                graph_payload = build_graph_payload(payload, [])
+                common.write_json(output_path, graph_payload)
+                results.append(
+                    result_row(
+                        instance_id=graph_payload.get("instance_id", instance_id),
+                        valid=True,
+                        skipped=False,
+                        output_path=output_path,
+                        backend=args.backend,
+                        model=model,
+                        node_count=0,
+                        attempt_count=0,
+                        error=None,
+                    )
+                )
+                continue
+
+            prompt = common.render_prompt(
+                template_text,
+                task_query=str(payload.get("task", "")),
+                elicitation_targets=prompt_targets,
+            )
+            custom_id = f"graph-{display_index}-{sanitize_custom_id(instance_id)}"
+            records.append(
+                {
+                    "custom_id": custom_id,
+                    "instance_id": instance_id,
+                    "payload": payload,
+                    "expected_target_ids": expected_target_ids,
+                    "target_is_essential": target_is_essential,
+                    "output_path": output_path,
+                    "request": build_batch_request(
+                        custom_id=custom_id,
+                        backend=backend,
+                        system_prompt=SYSTEM_PROMPT,
+                        user_prompt=prompt,
+                    ),
+                }
+            )
+        except Exception as exc:
+            results.append(
+                result_row(
+                    instance_id=instance_id,
+                    valid=False,
+                    skipped=False,
+                    output_path=output_path,
+                    backend=args.backend,
+                    model=model,
+                    node_count=0,
+                    attempt_count=0,
+                    error=str(exc),
+                )
+            )
+            print(f"  failed to prepare graph request: {common.clip(str(exc), 200)}")
+    return records, results
+
+
+def parse_batch_outputs(
+    *,
+    records: List[Dict[str, Any]],
+    batch_results: Dict[str, Dict[str, Any]],
+    args: argparse.Namespace,
+    attempt: int,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    results: List[Dict[str, Any]] = []
+    failed_records: List[Dict[str, Any]] = []
+    model = model_label(args)
+    for record in records:
+        instance_id = record["instance_id"]
+        batch_result = batch_results.get(record["custom_id"])
+        try:
+            if batch_result is None:
+                raise ValueError("No graph batch result found for custom_id.")
+            if not batch_result.get("ok"):
+                raise ValueError(str(batch_result.get("error")))
+
+            raw_output = str(batch_result["text"])
+            parsed_nodes = common.try_parse_json_array(raw_output)
+            if parsed_nodes is None:
+                raise ValueError("Model output is not a valid JSON array.")
+
+            normalized_nodes = normalize_model_graph_nodes(
+                parsed_nodes,
+                expected_target_ids=record["expected_target_ids"],
+                target_is_essential=record["target_is_essential"],
+            )
+            graph_payload = build_graph_payload(record["payload"], normalized_nodes)
+            common.write_json(record["output_path"], graph_payload)
+            node_count = int(graph_payload["graph"]["node_cnt"])
+            results.append(
+                result_row(
+                    instance_id=graph_payload.get("instance_id", instance_id),
+                    valid=True,
+                    skipped=False,
+                    output_path=record["output_path"],
+                    backend=args.backend,
+                    model=model,
+                    node_count=node_count,
+                    attempt_count=attempt,
+                    error=None,
+                )
+            )
+        except Exception as exc:
+            failed_record = dict(record)
+            failed_record["last_error"] = str(exc)
+            failed_records.append(failed_record)
+            print(f"  graph batch result failed for {instance_id}: {common.clip(str(exc), 200)}")
+    return results, failed_records
+
+
+def build_graph_gpt_batch(
+    *,
+    input_paths: List[Path],
+    pending_paths: List[Path],
+    source_payloads: Dict[Path, Dict[str, Any]],
+    template_text: str,
+    output_dir: Path,
+    backend: OpenAIBackend,
+    args: argparse.Namespace,
+) -> List[Dict[str, Any]]:
+    if args.batch_job_dir:
+        batch_dir = Path(args.batch_job_dir)
+    else:
+        batch_dir = output_dir / "_batch_gpt" / time.strftime("%Y%m%d-%H%M%S")
+    batch_dir.mkdir(parents=True, exist_ok=True)
+    print(f"Using OpenAI Batch API artifacts under: {batch_dir}")
+
+    records, results = prepare_batch_records(
+        input_paths=input_paths,
+        pending_paths=pending_paths,
+        source_payloads=source_payloads,
+        template_text=template_text,
+        output_dir=output_dir,
+        backend=backend,
+        args=args,
+    )
+    if not records:
+        return results
+
+    max_retries = max(0, args.max_retries)
+    max_attempts = max_retries + 1
+    remaining_records = records
+    for attempt in range(1, max_attempts + 1):
+        attempt_label = "initial" if attempt == 1 else f"retry {attempt - 1}/{max_retries}"
+        print(
+            f"Submitting graph batch attempt {attempt}/{max_attempts} "
+            f"({attempt_label}) with {len(remaining_records)} requests."
+        )
+
+        chunk_size = args.batch_chunk_size
+        if chunk_size <= 0 or chunk_size >= len(remaining_records):
+            chunks = [(None, remaining_records)]
+        else:
+            chunks = [
+                (chunk_index, remaining_records[start : start + chunk_size])
+                for chunk_index, start in enumerate(
+                    range(0, len(remaining_records), chunk_size),
+                    start=1,
+                )
+            ]
+
+        next_remaining_records: List[Dict[str, Any]] = []
+        total_chunks = len(chunks)
+        for chunk_index, chunk_records in chunks:
+            if chunk_index is None:
+                suffix = f"attempt{attempt:02d}"
+                stage = f"graph_{suffix}"
+            else:
+                suffix = f"attempt{attempt:02d}_part{chunk_index:03d}"
+                stage = f"graph_{suffix}"
+                print(
+                    f"Submitting graph batch chunk {chunk_index}/{total_chunks} "
+                    f"with {len(chunk_records)} requests."
+                )
+
+            input_path = batch_dir / f"graph_requests_{suffix}.jsonl"
+            output_path = batch_dir / f"graph_output_{suffix}.jsonl"
+            error_path = batch_dir / f"graph_errors_{suffix}.jsonl"
+            for path in (output_path, error_path):
+                if path.exists():
+                    path.unlink()
+            write_batch_requests(input_path, [record["request"] for record in chunk_records])
+
+            try:
+                submit_and_wait_batch(
+                    backend=backend,
+                    input_path=input_path,
+                    stage=stage,
+                    completion_window=args.batch_completion_window,
+                    poll_interval=args.batch_poll_interval,
+                    output_path=output_path,
+                    error_path=error_path,
+                )
+                batch_results = read_batch_text_results(
+                    paths=[output_path, error_path],
+                    backend=backend,
+                )
+                if not batch_results:
+                    searched_paths = ", ".join(str(path) for path in (output_path, error_path))
+                    raise RuntimeError(
+                        f"No graph batch results were loaded from {searched_paths}. "
+                        "The Batch API run did not produce parseable output rows."
+                    )
+                chunk_results, failed_records = parse_batch_outputs(
+                    records=chunk_records,
+                    batch_results=batch_results,
+                    args=args,
+                    attempt=attempt,
+                )
+                results.extend(chunk_results)
+                next_remaining_records.extend(failed_records)
+            except Exception as exc:
+                print(f"  graph batch chunk failed: {common.clip(str(exc), 240)}")
+                for record in chunk_records:
+                    failed_record = dict(record)
+                    failed_record["last_error"] = str(exc)
+                    next_remaining_records.append(failed_record)
+
+        remaining_records = next_remaining_records
+        if not remaining_records:
+            break
+
+    if remaining_records:
+        model = model_label(args)
+        for record in remaining_records:
+            results.append(
+                result_row(
+                    instance_id=record["instance_id"],
+                    valid=False,
+                    skipped=False,
+                    output_path=record["output_path"],
+                    backend=args.backend,
+                    model=model,
+                    node_count=0,
+                    attempt_count=max_attempts,
+                    error=record.get("last_error", "Graph batch request failed."),
+                )
+            )
+    return results
+
+
 def main() -> None:
     args = parse_args()
-    input_paths = select_paths(
-        list_input_paths(Path(args.input_dir)),
+    input_paths = common.select_paths(
+        common.list_input_paths(args.input_dir),
         args.sample_k,
-        shuffle=args.shuffle,
-        seed=args.seed,
+        shuffle=False,
+        seed=42,
     )
-    template_text = read_text(args.prompt)
-    output_dir = Path(args.output_dir)
+    template_text = common.read_text(args.prompt)
+    output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    model = model_label(args)
     results: List[Dict[str, Any]] = []
     pending_paths: List[Path] = []
     source_payloads: Dict[Path, Dict[str, Any]] = {}
     for input_path in input_paths:
-        source_payload = read_json(input_path)
+        source_payload = common.read_json(input_path)
         source_payloads[input_path] = source_payload
         prompt_targets = keep_targets_from_payload(source_payload)
         expected_target_ids = [target["target_id"] for target in prompt_targets]
+        target_is_essential = essential_by_id(prompt_targets)
         instance_id = source_payload.get("instance_id", input_path.stem)
         output_path = output_dir / input_path.name
-        if (
-            output_path.exists()
-            and not args.overwrite
-            and valid_existing_output(output_path, expected_target_ids)
-        ):
-            output_obj = read_json(output_path)
-            node_count = int((output_obj.get("graph") or {}).get("node_cnt", 0))
-            results.append(
-                result_row(
-                    instance_id=source_payload.get("instance_id", instance_id),
-                    valid=True,
-                    skipped=True,
-                    output_path=output_path,
-                    node_count=node_count,
-                    attempt_count=0,
-                    error=None,
+        if output_path.exists() and not args.overwrite:
+            if valid_existing_output(
+                output_path,
+                source_payload,
+                expected_target_ids,
+                target_is_essential,
+            ):
+                output_obj = common.read_json(output_path)
+                node_count = int((output_obj.get("graph") or {}).get("node_cnt", 0))
+                results.append(
+                    result_row(
+                        instance_id=source_payload.get("instance_id", instance_id),
+                        valid=True,
+                        skipped=True,
+                        output_path=output_path,
+                        backend=args.backend,
+                        model=model,
+                        node_count=node_count,
+                        attempt_count=0,
+                        error=None,
+                    )
                 )
+                print(f"Skipping instance_id={instance_id}: graph output already exists.")
+                continue
+
+            backfilled_payload = backfill_existing_output(
+                output_path,
+                source_payload,
+                expected_target_ids,
+                target_is_essential,
             )
-            print(f"Skipping instance_id={instance_id}: graph output already exists.")
-            continue
+            if backfilled_payload is not None:
+                node_count = int(backfilled_payload["graph"]["node_cnt"])
+                results.append(
+                    result_row(
+                        instance_id=backfilled_payload.get("instance_id", instance_id),
+                        valid=True,
+                        skipped=True,
+                        output_path=output_path,
+                        backend=args.backend,
+                        model=model,
+                        node_count=node_count,
+                        attempt_count=0,
+                        error=None,
+                    )
+                )
+                print(f"Backfilled backbone_subgraph for instance_id={instance_id}.")
+                continue
+
         pending_paths.append(input_path)
 
-    backend: Optional[QwenBackend] = None
+    backend: Optional[Any] = None
     if pending_paths:
-        backend = QwenBackend(
-            model_name_or_path=args.model_path,
-            max_new_tokens=args.max_new_tokens,
-            temperature=args.temperature,
-            top_p=args.top_p,
+        backend = build_backend(args)
+
+    if pending_paths and args.batch:
+        assert isinstance(backend, OpenAIBackend)
+        results.extend(
+            build_graph_gpt_batch(
+                input_paths=input_paths,
+                pending_paths=pending_paths,
+                source_payloads=source_payloads,
+                template_text=template_text,
+                output_dir=output_dir,
+                backend=backend,
+                args=args,
+            )
         )
+        pending_paths = []
 
     total = len(input_paths)
     max_retries = max(0, args.max_retries)
@@ -599,11 +891,7 @@ def main() -> None:
 
         last_error: Optional[str] = None
         for attempt in range(1, max_attempts + 1):
-            attempt_label = (
-                "initial"
-                if attempt == 1
-                else f"retry {attempt - 1}/{max_retries}"
-            )
+            attempt_label = "initial" if attempt == 1 else f"retry {attempt - 1}/{max_retries}"
             try:
                 assert backend is not None
                 graph_payload, _prompt, _raw_output = generate_graph_for_payload(
@@ -611,7 +899,7 @@ def main() -> None:
                     template_text=template_text,
                     backend=backend,
                 )
-                write_json(output_path, graph_payload)
+                common.write_json(output_path, graph_payload)
                 node_count = int(graph_payload["graph"]["node_cnt"])
                 results.append(
                     result_row(
@@ -619,6 +907,8 @@ def main() -> None:
                         valid=True,
                         skipped=False,
                         output_path=output_path,
+                        backend=args.backend,
+                        model=model,
                         node_count=node_count,
                         attempt_count=attempt,
                         error=None,
@@ -634,7 +924,7 @@ def main() -> None:
                 last_error = str(exc)
                 print(
                     f"  attempt {attempt}/{max_attempts} ({attempt_label}) failed: "
-                    f"{clip(last_error, 240)}"
+                    f"{common.clip(last_error, 240)}"
                 )
         else:
             results.append(
@@ -643,6 +933,8 @@ def main() -> None:
                     valid=False,
                     skipped=False,
                     output_path=output_path,
+                    backend=args.backend,
+                    model=model,
                     node_count=0,
                     attempt_count=max_attempts,
                     error=last_error,
@@ -650,8 +942,9 @@ def main() -> None:
             )
 
     summary_path = output_dir / "_graph_results.jsonl"
-    write_jsonl(summary_path, results)
-    print(f"Done. Summary saved to: {summary_path}")
+    common.write_jsonl(summary_path, results)
+    print(f"Done. Graph outputs saved under: {output_dir}")
+    print(f"Summary saved to: {summary_path}")
 
 
 if __name__ == "__main__":

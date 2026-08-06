@@ -1,108 +1,129 @@
-# User-DR
+# G-STEER
 
-이 저장소는 IntentRL/User-DR 실험에 필요한 코드, 프롬프트 템플릿,
-실행 스크립트를 담고 있습니다. 주요 목적은 elicitation target을 검증하고,
-검증된 target으로 Intent Elicitation Graph(IEG)를 구축하는 것입니다.
+This repository contains the G-STEER code, prompts, experiment configs, split
+manifest, and representative cached examples needed to inspect, validate, and
+reproduce the G-STEER pipeline.
 
-생성된 데이터셋, 캐시, 로그, 대용량 결과물은 저장소에 포함하지 않는 것을
-기본 원칙으로 합니다.
+## Contents
 
-## Version 1 Pipeline
+- `codes/`: G-STEER data construction, training, inference, and coverage
+  evaluation code.
+- `prompts/`: prompts used by the retained G-STEER pipeline.
+- `scripts/`: compact stage scripts and local validation helpers.
+- `configs/`: SFT, GRPO, inference, and coverage settings.
+- `examples/`: anonymized representative schemas, cached rollouts, cached
+  coverage matches, and expected coverage metrics.
+- `splits/`: redistributable combined test split ID manifest used by the experiments.
+- `models/`: final G-STEER PEFT LoRA adapter tracked with Git LFS.
 
-Version 1은 생성된 elicitation target 후보를 기존 validation 프롬프트로
-검증한 뒤, `KEEP`된 target을 사용해 IEG를 구축합니다.
+Baseline/comparator code and auxiliary judge-evaluation utilities are not
+included in this release.
 
-- Validation prompt: `prompts/1_elicitation_target_validation.jinja2`
-- Graph prompt: `prompts/2_intent_elicitation_graph_construction.jinja2`
-- GPT validation output 예시 경로: `data/elicitation_target_valid_gpt`
-- Graph output 예시 경로: `data/intent_elicitation_graph_2`
+## PDR-Bench
 
-v1 validation은 상대적으로 엄격한 `KEEP` / `DISCARD` 필터링에 초점을 둡니다.
-또한 graph construction 단계에서 graph 구조를 만들면서 node-level
-`is_essential` 값을 판단할 수 있습니다.
+The full benchmark is not bundled in this repository. Representative
+anonymized examples are included under `examples/` for local validation.
 
-실행 예시:
+PDR-Bench is available at:
+https://huggingface.co/datasets/PersonalAILab/PersonalizedDeepResearchBench
 
-```bash
-bash scripts/run_elicitation_target_generation_validation_gpt.sh
-bash scripts/run_intent_elicitation_graph.sh
-```
+For full data-construction runs that need benchmark personas, set `PDR_ROOT` to
+a local PDR-Bench checkout or pass `PERSONA_FILE` directly.
 
-## Version 2 Pipeline
+The reported experiments used the union of the original development and test
+IDs as the test set. This repository therefore provides a single
+`splits/test_split_id_balanced.csv` manifest for heldout evaluation.
 
-Version 2는 target을 새로 생성하지 않고, 이미 생성된 elicitation target 파일을
-다시 validation하는 방식입니다. 더 완화된 validation 프롬프트를 사용하며,
-graph construction 전에 validation 단계에서 `is_essential`을 함께 판단합니다.
+## Local Validation
 
-- Revalidation code: `codes/elicitation_target_revalidation_v2.py`
-- Revalidation prompt: `prompts/1_elicitation_target_validation_v2.jinja2`
-- Revalidation output: `data/elicitation_target_valid_gpt_v2`
-- Graph code: `codes/build_intent_elicitation_graph_v2.py`
-- Graph prompt: `prompts/2_intent_elicitation_graph_construction_v2.jinja2`
-- Graph output: `data/intent_elicitation_graph_v2`
+The local cached validation paths do not require private environment variables,
+the original repository path, GPU access, API keys, W&B, or the full PDR-Bench
+dataset.
 
-v2 graph builder는 `data/elicitation_target_valid_gpt_v2`에 저장된
-`validation.is_essential` 값을 읽어 graph prompt input에 넣습니다. 저장되는
-graph node에도 같은 값을 그대로 복사합니다. 즉, graph model은
-`is_essential`을 다시 판단하지 않고 graph 구조인 `id`, `can_activate_late`,
-`next_node_ids`만 예측합니다.
-
-### V2 Revalidation 실행
-
-GPT:
+Run local validation:
 
 ```bash
-export OPENAI_API_KEY="..."
-bash scripts/run_elicitation_target_revalidation_v2_gpt.sh
+bash scripts/validate_package.sh
 ```
 
-Qwen:
+By default, local validation writes temporary outputs under
+`/tmp/gsteer_validation_outputs`. Set `GSTEER_VALIDATION_OUTPUT_DIR` to choose a
+different location.
+
+Or run individual checks:
 
 ```bash
-bash scripts/run_elicitation_target_revalidation_v2_qwen.sh
+python scripts/validate_examples.py
+python scripts/mock_cached_inference.py
+bash scripts/evaluate_coverage.sh cached
 ```
 
-자주 쓰는 override 예시:
+`GSTEER_ROOT` is optional. The scripts resolve the package root relative to
+their own location.
+
+## Main Scripts
 
 ```bash
-SAMPLE_K=10 bash scripts/run_elicitation_target_revalidation_v2_gpt.sh --overwrite
-SAMPLE_K=10 bash scripts/run_elicitation_target_revalidation_v2_qwen.sh --overwrite
+bash scripts/prepare_targets.sh all
+bash scripts/build_training_data.sh all
+bash scripts/train_sft.sh all
+bash scripts/train_grpo.sh epoch2
+bash scripts/infer.sh
+bash scripts/evaluate_coverage.sh cached
 ```
 
-validation temperature 기본값은 GPT와 Qwen 모두 `0.0`입니다.
+Each stage script also accepts a smaller substage, for example
+`build_training_data.sh render` or `evaluate_coverage.sh embed`.
 
-### V2 Graph Construction 실행
+## Model Weights
 
-GPT:
+The final G-STEER LoRA adapter is included under:
+
+```text
+models/gsteer-qwen3-8b-lora-slot-sft-grpo/
+```
+
+The adapter weight file is tracked with Git LFS. After cloning, run:
 
 ```bash
-export OPENAI_API_KEY="..."
-bash scripts/run_intent_elicitation_graph_v2_gpt.sh
+git lfs pull
 ```
 
-Qwen:
+The adapter is trained for the `Qwen/Qwen3-8B` base model. The base model
+weights are not bundled and should be loaded from the model provider.
+
+## Reproducing Weights
+
+The repository supports reproducing the training pipeline and retraining a
+method-compatible LoRA adapter when the required external resources are
+available. Full retraining requires a local PDR-Bench checkout or equivalent
+persona file, initial elicitation-target JSON files, API/model access for the
+target, memory, and rollout-generation stages, the `Qwen/Qwen3-8B` base model,
+and sufficient GPU resources.
+
+Running `scripts/train_sft.sh` and `scripts/train_grpo.sh` writes retrained
+adapters under `balanced/adapter/` by default.
+
+Exact byte-identical LoRA weights are not guaranteed because the full model/API
+generation pipeline and GPU training path include stochastic and
+environment-dependent steps.
+
+## Weight Tracking on GitHub
+
+The released adapter weight is tracked with Git LFS. Generated checkpoints,
+model caches, and retraining outputs remain ignored, including `balanced/`,
+`results/`, `data/`, `models/*` other than the released adapter directory, and
+common checkpoint formats.
+
+GitHub blocks ordinary Git files larger than 100 MiB and warns above 50 MiB.
+Use Git LFS for future model files instead of force-adding them to regular Git.
+
+## Dependencies
+
+Local cached validation works with Python 3.9+ and the standard library.
+For model/API-dependent data construction, training, inference, and
+embedding-based evaluation, install:
 
 ```bash
-bash scripts/run_intent_elicitation_graph_v2_qwen.sh
+pip install -r requirements.txt
 ```
-
-자주 쓰는 override 예시:
-
-```bash
-SAMPLE_K=10 bash scripts/run_intent_elicitation_graph_v2_gpt.sh --overwrite
-SAMPLE_K=10 bash scripts/run_intent_elicitation_graph_v2_qwen.sh --overwrite
-```
-
-## 빠른 확인
-
-bytecode를 생성하지 않고 문법만 확인하려면 다음을 실행합니다.
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python -m py_compile \
-  codes/elicitation_target_revalidation_v2.py \
-  codes/build_intent_elicitation_graph_v2.py
-```
-
-v2 revalidation 실행 후에는 각 target의 `validation` 객체 안에
-`is_essential`이 있어야 합니다. v2 graph 실행 후에는 각 graph node가
-`id`, `is_essential`, `can_activate_late`, `next_node_ids`를 포함해야 합니다.

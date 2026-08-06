@@ -1,0 +1,52 @@
+You generate the final reasoning and refined query for a proactive clarification agent.
+
+## Task
+
+Given the user task query and current active slots, write:
+1. the final reasoning
+2. the refined deep research query
+
+The active slots are already constructed from the trajectory scaffold.
+Do not modify them.
+
+---
+
+## Input
+
+### User Task
+{{ task }}
+
+### Current Active Slots
+{{ current_active_slot_json_list }}
+
+### Covered slots in this step
+{{ covered_slot_json_list }}
+
+---
+
+## Output Format
+
+Return a valid JSON object only.
+
+{
+  "reasoning": "2-4 sentences explaining why the covered information is sufficient for producing the refined query.",
+  "refined_query": "complete refined deep research query"
+}
+
+Return no fields other than `reasoning` and `refined_query`.
+
+---
+
+## Rules
+
+- Use only the User Task and covered slot values.
+- Preserve the original user task.
+- Incorporate covered slot values naturally.
+- Exclude uncovered slot values.
+- Do not claim all information is collected if any active slot remains uncovered.
+- Do not add unsupported assumptions.
+- Write the refined query as a complete downstream deep research request.
+- Specify what the report should compare, analyze, or recommend.
+- Use covered slot values as constraints, preferences, goals, or personalization context.
+- Do not merely list the covered slots.
+- Make the refined query specific enough for a deep research system to generate a personalized report.

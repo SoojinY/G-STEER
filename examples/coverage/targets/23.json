@@ -1,0 +1,522 @@
+{
+  "instance_id": 23,
+  "domain": "Education",
+  "task_id": 5,
+  "user_id": "User5",
+  "task": "I plan to complete and submit a high-quality academic paper within the next 6–12 months, targeting a journal with medium-to-high impact (such as SCI Q1–Q2 or equivalent level). At present, I have limited experience in paper writing, journal selection, structuring, and responding to reviewer comments. Based on my field of study, please help me outline the complete process from topic selection, literature review, and data presentation to paper writing and submission. List the characteristics of different high-level journals (including review cycles, impact, and preferred research directions), and provide techniques for writing strong introductions, discussion sections, and cover letters. Additionally, give strategies to improve the acceptance rate, such as enhancing logical flow and originality, avoiding common reasons for rejection, and practical methods for efficiently responding to reviewer feedback and revising manuscripts.",
+  "elicitation_targets": [
+    {
+      "target_id": "goal01_01",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.17,
+      "effective_weight": 0.052700000000000004,
+      "criterion": "Field-specific topic scoping and novelty positioning for intelligent manufacturing/robotics within 6–12 months",
+      "explanation": "Assess whether the plan identifies trending, high-impact yet feasible topics (e.g., digital twins for manufacturing cells, learning-based robot control, collaborative robotics, scheduling/optimization with industrial relevance), maps gaps via IEEE/Elsevier literature, and translates lab resources and daytime experiment capacity into a realistic novelty claim and contribution set.",
+      "selection_reason": "The user's specific intelligent manufacturing or robotics subarea is not stated, and different subareas would change the literature scan, feasible experiments, novelty framing, and topic shortlist.",
+      "elicitation_target": "target research subfield",
+      "question_seed": "Which subarea of intelligent manufacturing or robotics best matches your current research resources and interests?",
+      "answer_seed": "I’m mainly working on industrial robotics, especially robot control and production-line automation rather than pure scheduling or digital twins.",
+      "option_hints": [
+        "industrial robot control and motion planning",
+        "collaborative robotics and human–robot interaction",
+        "manufacturing scheduling and optimization",
+        "digital twins and cyber-physical production systems"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Different subfields would change the topic shortlist, literature sources, novelty framing, and which journals are relevant.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal01_02",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.17,
+      "effective_weight": 0.052700000000000004,
+      "criterion": "Field-specific topic scoping and novelty positioning for intelligent manufacturing/robotics within 6–12 months",
+      "explanation": "Assess whether the plan identifies trending, high-impact yet feasible topics (e.g., digital twins for manufacturing cells, learning-based robot control, collaborative robotics, scheduling/optimization with industrial relevance), maps gaps via IEEE/Elsevier literature, and translates lab resources and daytime experiment capacity into a realistic novelty claim and contribution set.",
+      "selection_reason": "The available experimental platform is not grounded in the query, and whether the user has real hardware, simulation only, or industrial data access would materially change feasible contribution types and novelty claims.",
+      "elicitation_target": "available validation resources",
+      "question_seed": "What validation resources do you realistically have access to for the next 6–12 months?",
+      "answer_seed": "I can run simulation freely and have limited access to one lab robot cell for a few daytime experiments each week.",
+      "option_hints": [
+        "simulation only",
+        "lab robot or manufacturing cell with limited access",
+        "industrial production data but little hardware access",
+        "both physical platform and simulation environment"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Hardware, simulation, or industrial-data access would materially change feasible study designs, contribution claims, and validation expectations.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal02_01",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.17,
+      "effective_weight": 0.052700000000000004,
+      "criterion": "Journal targeting strategy matched to Q1–Q2 aims, review speed, scope, and risk profile",
+      "explanation": "Evaluate whether it compares specific target journals in this field (e.g., IEEE T-ASE, IEEE/ASME T-MECH, RCIM, Journal of Manufacturing Systems, Journal of Intelligent Manufacturing, RA-L) on scope fit, review cycles, acceptance patterns, page/APC policies, and proposes a primary + fallback plan and options like special issues or conference–journal routes (e.g., RA-L + ICRA) to balance impact and predictability for a risk-averse author.",
+      "selection_reason": "The user asks for medium-to-high impact journals but does not specify how to trade off impact versus review predictability, which would change the journal shortlist and fallback strategy.",
+      "elicitation_target": "journal risk–speed tradeoff",
+      "question_seed": "When choosing target journals, how do you want to balance higher impact against faster and more predictable review?",
+      "answer_seed": "I prefer a safer option with solid Q1–Q2 quality and a more predictable review cycle rather than aiming for the highest possible prestige.",
+      "option_hints": [
+        "maximize impact even with slower and riskier review",
+        "balance impact and review predictability",
+        "prioritize faster and more predictable review",
+        "prefer conservative journals with clearer acceptance patterns"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "This tradeoff would change the journal shortlist, fallback plan, and how venues are ranked for submission strategy.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal02_02",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.17,
+      "effective_weight": 0.052700000000000004,
+      "criterion": "Journal targeting strategy matched to Q1–Q2 aims, review speed, scope, and risk profile",
+      "explanation": "Evaluate whether it compares specific target journals in this field (e.g., IEEE T-ASE, IEEE/ASME T-MECH, RCIM, Journal of Manufacturing Systems, Journal of Intelligent Manufacturing, RA-L) on scope fit, review cycles, acceptance patterns, page/APC policies, and proposes a primary + fallback plan and options like special issues or conference–journal routes (e.g., RA-L + ICRA) to balance impact and predictability for a risk-averse author.",
+      "selection_reason": "Whether the user is open to special issues or conference–journal routes is not determined by the query, and that choice would alter venue strategy, deadlines, and submission planning.",
+      "elicitation_target": "submission route preference",
+      "question_seed": "Are you mainly looking for a direct journal submission path, or are you also open to special issues or conference–journal routes?",
+      "answer_seed": "I’m open to a conference–journal route if it gives a clearer timeline and improves the chance of landing in a strong venue.",
+      "option_hints": [
+        "direct journal submission only",
+        "journal plus relevant special issues",
+        "conference–journal route such as RA-L plus conference presentation",
+        "open to any route with the best predictability"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Openness to special issues or conference–journal routes would change the venue set, deadline structure, and submission pathway recommendations.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal05_01",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.031,
+      "criterion": "Experimental design, data presentation, and reproducibility standards for robotics/manufacturing",
+      "explanation": "Assess whether it prescribes benchmark selection or industrial cell experiments, baseline comparisons, ablations, statistical rigor, figure/diagram standards (system architecture, workflow, timing charts), and code/data/model sharing strategies mindful of lab IP constraints common in Chinese groups.",
+      "selection_reason": "The query does not specify whether the paper should emphasize simulation benchmarks, physical experiments, or mixed validation, and that decision would change experimental design, data presentation, and reproducibility advice.",
+      "elicitation_target": "validation modality",
+      "question_seed": "For your planned paper, what kind of validation do you expect to rely on most?",
+      "answer_seed": "I’ll probably need a simulation-first study with a smaller amount of real robot validation to make the paper feasible.",
+      "option_hints": [
+        "simulation-heavy with limited real validation",
+        "mainly physical robot or manufacturing experiments",
+        "hybrid simulation-to-real validation",
+        "industrial dataset or log analysis"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This overlaps heavily with the broader resource and project-type decisions already captured elsewhere, so it adds unnecessary fragmentation.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "goal05_02",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.031,
+      "criterion": "Experimental design, data presentation, and reproducibility standards for robotics/manufacturing",
+      "explanation": "Assess whether it prescribes benchmark selection or industrial cell experiments, baseline comparisons, ablations, statistical rigor, figure/diagram standards (system architecture, workflow, timing charts), and code/data/model sharing strategies mindful of lab IP constraints common in Chinese groups.",
+      "selection_reason": "The user's lab IP and sharing constraints are not grounded in the task, and different release permissions would change the reproducibility strategy and what artifacts can be included.",
+      "elicitation_target": "artifact sharing constraints",
+      "question_seed": "How much of your code, data, or models are you realistically allowed to share publicly?",
+      "answer_seed": "I may be able to share partial code and processed data, but probably not the full industrial dataset or all lab scripts.",
+      "option_hints": [
+        "full code and data can be released",
+        "partial release with anonymized or processed artifacts",
+        "code only without raw data",
+        "little or no public release due to lab or industry restrictions"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Sharing constraints would change the reproducibility plan, what artifacts can be promised, and which journals or presentation strategies are suitable.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal07_01",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.08,
+      "effective_weight": 0.0248,
+      "criterion": "Acceptance-rate optimization consistent with his risk sensitivity",
+      "explanation": "Check for strategies like scope matching to aims and scope pages, pre-submission checks, internal peer review with advisor/lab mates, targeted special issues, preprint policy guidance, avoiding questionable venues with fast cycles, and a decision matrix that prioritizes predictable review timelines.",
+      "selection_reason": "Although acceptance-rate improvement is requested, the user's tolerance for ambitious versus conservative submission strategy is not fully specified, and different risk appetites would change venue selection and recommendation style.",
+      "elicitation_target": "submission conservatism level",
+      "question_seed": "For improving acceptance chances, would you rather follow a conservative submission strategy or still include some higher-upside but riskier options?",
+      "answer_seed": "I want a mostly conservative strategy with one stretch option at most.",
+      "option_hints": [
+        "strictly conservative and acceptance-focused",
+        "mostly conservative with one stretch target",
+        "balanced between safety and ambition",
+        "willing to take a higher-risk shot at a stronger venue"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This is largely the same impact-versus-safety decision already covered by the journal risk–speed tradeoff target.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "goal09_01",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.04,
+      "effective_weight": 0.0124,
+      "criterion": "Ethics, authorship, advisor coordination, and IP/data policies in Chinese lab context",
+      "explanation": "Assess whether it guides authorship order discussions, acknowledges funders/affiliations, manages dataset/code release approvals, and covers safety/ethics for human–robot interaction—reducing social and compliance risks for a diligent, humble student in a hierarchical setting.",
+      "selection_reason": "The query does not state whether the work involves human participants or human–robot interaction, and that would change ethics, safety, and compliance guidance.",
+      "elicitation_target": "human-subject involvement",
+      "question_seed": "Will your project involve human participants or direct human–robot interaction experiments?",
+      "answer_seed": "No, my current project is focused on robot system performance and does not involve human subjects.",
+      "option_hints": [
+        "no human participants or HRI",
+        "limited human–robot interaction tests",
+        "formal human-subject experiments",
+        "not sure yet because the topic is still being chosen"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Human-subject involvement would change ethics requirements, safety guidance, and whether compliance steps must be included in the plan.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal09_02",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.04,
+      "effective_weight": 0.0124,
+      "criterion": "Ethics, authorship, advisor coordination, and IP/data policies in Chinese lab context",
+      "explanation": "Assess whether it guides authorship order discussions, acknowledges funders/affiliations, manages dataset/code release approvals, and covers safety/ethics for human–robot interaction—reducing social and compliance risks for a diligent, humble student in a hierarchical setting.",
+      "selection_reason": "Authorship and advisor control are not specified in the query, and whether the user can decide submission strategy independently would alter the usefulness of authorship and coordination guidance.",
+      "elicitation_target": "advisor decision autonomy",
+      "question_seed": "How much freedom do you have to choose the topic, target journal, and submission strategy versus following your advisor’s decisions?",
+      "answer_seed": "My advisor has the final say on the journal, but I have some freedom in shaping the topic and drafting plan.",
+      "option_hints": [
+        "advisor decides most major choices",
+        "shared decision-making with advisor",
+        "mostly independent with advisor approval",
+        "high autonomy over topic and venue"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This mainly concerns coordination workflow with the advisor rather than changing the research content or comparison structure.",
+        "discard_type": "workflow_preference"
+      }
+    },
+    {
+      "target_id": "goal10_01",
+      "dimension_weight": 0.31,
+      "criterion_weight": 0.02,
+      "effective_weight": 0.0062,
+      "criterion": "Budget/time constraints and cost-effective tooling plan",
+      "explanation": "Check if it factors APCs/overlength charges, suggests cost-effective choices (non-OA or waivers), plans for conference travel only if strategically beneficial, and recommends free/low-cost tools (Zotero, Overleaf, draw.io) aligned with his frugal preference.",
+      "selection_reason": "The user asks for journal characteristics but does not state whether APC-heavy open access venues are affordable, and that would directly affect the journal set and cost-saving advice.",
+      "elicitation_target": "publication budget tolerance",
+      "question_seed": "What level of publication cost is realistic for you or your lab if a target journal has APCs or page charges?",
+      "answer_seed": "I would strongly prefer low-cost or non-OA options unless the APC is clearly justified and supported by the lab.",
+      "option_hints": [
+        "very limited budget so avoid APC-heavy venues",
+        "moderate budget for selected strong journals",
+        "lab can cover APCs if the fit is good",
+        "not sure and need low-cost-first recommendations"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Budget tolerance would directly change which journals are viable and whether APC-heavy options should be excluded.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "cont07_01",
+      "dimension_weight": 0.19,
+      "criterion_weight": 0.08,
+      "effective_weight": 0.0152,
+      "criterion": "China-based author considerations and language support for SCI submissions",
+      "explanation": "Check if the content acknowledges challenges common to Chinese engineering authors (e.g., typical language pitfalls, suitable low-cost editing options, journal policies relevant to Chinese institutions) without drifting into general style advice, ensuring cultural and logistical fit.",
+      "selection_reason": "The query indicates limited writing experience but does not say whether the user wants explicit English-language support, which would change whether the report includes editing resources and language-risk mitigation.",
+      "elicitation_target": "English-language support need",
+      "question_seed": "Do you want the guidance to include specific support for writing polished academic English and fixing common language issues for SCI submission?",
+      "answer_seed": "Yes, I’d like practical language support because technical writing in English is one of my weak points.",
+      "option_hints": [
+        "yes, include concrete English-writing support",
+        "focus mostly on structure and logic, not language editing",
+        "include low-cost language polishing options",
+        "language is not a major concern"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This mainly asks whether to include extra language-help content, not a strategic branch in the research or submission plan.",
+        "discard_type": "topic_emphasis_only"
+      }
+    },
+    {
+      "target_id": "acti01_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.2,
+      "effective_weight": 0.082,
+      "criterion": "Time-bound roadmap with milestones and buffers (6–12 months)",
+      "explanation": "Assesses whether the report provides a month-by-month (and weekly) plan from topic selection to submission, aligned with Han’s daytime experiments and nighttime writing habits, includes explicit buffers for delays, and defines clear exit criteria for each phase to prevent slippage.",
+      "selection_reason": "The user gives a 6–12 month window but does not specify a target deadline within that range, and different deadlines would materially change the roadmap, journal strategy, and experiment scope.",
+      "elicitation_target": "target submission horizon",
+      "question_seed": "Within the 6–12 month window, when do you ideally want to submit your paper?",
+      "answer_seed": "I’d like to aim for submission in about 8 months so the plan is ambitious but still realistic.",
+      "option_hints": [
+        "around 6 months",
+        "around 8–9 months",
+        "closer to 12 months",
+        "flexible as long as quality is strong"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "A 6-month versus 12-month target would materially change experiment scope, venue choices, milestone pacing, and contingency buffers.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "acti04_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.049199999999999994,
+      "criterion": "Practical experimental/data plan and evaluation protocol",
+      "explanation": "Determines if the report offers a resource-aware plan for data collection/experiments, field-appropriate baselines and metrics (e.g., for robotics/manufacturing), replication/ablation guidance, and a validation schedule feasible within Han’s lab capacity and time constraints.",
+      "selection_reason": "The query does not specify whether the user plans a new experimental study, a method improvement on existing benchmarks, or a mixed project, and that choice would change the entire research and evaluation plan.",
+      "elicitation_target": "project archetype",
+      "question_seed": "What kind of paper project are you most likely to pursue within this timeframe?",
+      "answer_seed": "A method improvement paper with strong baselines and some practical validation seems most feasible for me.",
+      "option_hints": [
+        "method improvement with benchmark comparisons",
+        "application paper on a real manufacturing or robot system",
+        "digital twin or simulation-driven study with partial real validation",
+        "dataset or system integration paper"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "The paper archetype would change the evaluation design, baseline expectations, data needs, and suitable journal comparisons.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "acti07_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.06,
+      "effective_weight": 0.024599999999999997,
+      "criterion": "Efficiency toolchain and workflow readiness",
+      "explanation": "Assesses whether the report specifies a concrete, low-cost tool stack and workflows (e.g., Trello board templates, Zotero + Better BibTeX, Overleaf/LaTeX, Git, code/data organization, Writefull/Grammarly with integrity cautions) that Han can adopt immediately.",
+      "selection_reason": "The rubric assumes a Trello-centered workflow, but the query does not confirm whether the user wants recommendations built around Trello or a different tool stack, which would change workflow and template choices.",
+      "elicitation_target": "workflow tool preference",
+      "question_seed": "Which tools do you actually want the workflow and templates to be built around?",
+      "answer_seed": "Please center the workflow on Trello, Overleaf, Zotero, and simple spreadsheets because those are easiest for me to adopt.",
+      "option_hints": [
+        "Trello plus Overleaf plus Zotero",
+        "Notion or spreadsheets instead of Trello",
+        "LaTeX-heavy workflow with Git",
+        "simple low-maintenance tools only"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This is about preferred tools and templates rather than a substantive change to research planning or recommendations.",
+        "discard_type": "workflow_preference"
+      }
+    }
+  ],
+  "filtering_stats": {
+    "personalized_criteria_cnt": 36,
+    "selected_criteria_cnt": 10,
+    "filtered_criteria_cnt": 26,
+    "targets_cnt": 14,
+    "selected_criterion_ids": [
+      "goal01",
+      "goal02",
+      "goal05",
+      "goal07",
+      "goal09",
+      "goal10",
+      "cont07",
+      "acti01",
+      "acti04",
+      "acti07"
+    ],
+    "filtered_criterion_ids": [
+      "goal03",
+      "goal04",
+      "goal06",
+      "goal08",
+      "cont01",
+      "cont02",
+      "cont03",
+      "cont04",
+      "cont05",
+      "cont06",
+      "cont08",
+      "pres01",
+      "pres02",
+      "pres03",
+      "pres04",
+      "pres05",
+      "pres06",
+      "pres07",
+      "pres08",
+      "pres09",
+      "acti02",
+      "acti03",
+      "acti05",
+      "acti06",
+      "acti08",
+      "acti09"
+    ],
+    "targets_per_criterion": {
+      "goal01": 2,
+      "goal02": 2,
+      "goal05": 2,
+      "goal07": 1,
+      "goal09": 2,
+      "goal10": 1,
+      "cont07": 1,
+      "acti01": 1,
+      "acti04": 1,
+      "acti07": 1
+    },
+    "by_dimension": {
+      "goal_alignment": {
+        "criteria_cnt": 10,
+        "selected_criteria_cnt": 6,
+        "filtered_criteria_cnt": 4,
+        "targets_cnt": 10
+      },
+      "content_alignment": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 1,
+        "filtered_criteria_cnt": 7,
+        "targets_cnt": 1
+      },
+      "presentation_fit": {
+        "criteria_cnt": 9,
+        "selected_criteria_cnt": 0,
+        "filtered_criteria_cnt": 9,
+        "targets_cnt": 0
+      },
+      "actionability_practicality": {
+        "criteria_cnt": 9,
+        "selected_criteria_cnt": 3,
+        "filtered_criteria_cnt": 6,
+        "targets_cnt": 3
+      }
+    }
+  },
+  "valid_stats": {
+    "input_targets_cnt": 14,
+    "kept_targets_cnt": 9,
+    "discarded_targets_cnt": 5,
+    "essential_targets_cnt": 5,
+    "keep_target_ids": [
+      "goal01_01",
+      "goal01_02",
+      "goal02_01",
+      "goal02_02",
+      "goal05_02",
+      "goal09_01",
+      "goal10_01",
+      "acti01_01",
+      "acti04_01"
+    ],
+    "discard_target_ids": [
+      "goal05_01",
+      "goal07_01",
+      "goal09_02",
+      "cont07_01",
+      "acti07_01"
+    ],
+    "essential_target_ids": [
+      "goal01_01",
+      "goal01_02",
+      "goal02_01",
+      "acti01_01",
+      "acti04_01"
+    ],
+    "discard_type_counts": {
+      "over_decomposed_subaspect": 2,
+      "workflow_preference": 2,
+      "topic_emphasis_only": 1
+    },
+    "by_criterion": {
+      "goal01": {
+        "kept_targets_cnt": 2,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 2
+      },
+      "goal02": {
+        "kept_targets_cnt": 2,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal05": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal07": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal09": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal10": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "cont07": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti01": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "acti04": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "acti07": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      }
+    },
+    "by_decision": {
+      "KEEP": 9,
+      "DISCARD": 5,
+      "IS_ESSENTIAL": 5
+    }
+  }
+}

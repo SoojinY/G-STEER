@@ -4,15 +4,16 @@ You are an expert in constructing Intent Elicitation Graphs (IEGs) for proactive
 Given:
 1. an initial user task query
 2. a JSON list of elicitation targets, each with:
-   - target_id
-   - elicitation_target
-   - question_seed
-   - answer_seed
-   - option_hints
-   - effective_weight
+   - `target_id`: unique identifier for the target
+   - `elicitation_target`: the clarification slot or decision variable being elicited
+   - `question_seed`: an example clarification question that expresses the target in natural language
+   - `answer_seed`: an example plausible user answer, useful for understanding what kind of information the target is meant to capture
+   - `option_hints`: example answer directions or candidate branches, useful for understanding the target’s likely semantic range
+   - `is_essential`: whether this target is a core clarification slot that materially affects downstream research quality, recommendation adequacy, or decision usefulness. Use this only as contextual information about the node’s role. Do not treat it as evidence that the node must be a start node, a parent node, or otherwise structurally earlier or higher in the graph.
 
 construct an instance-level Intent Elicitation Graph (IEG).
 
+Use all fields to understand the semantic role of each target, but determine graph structure primarily from clarification dependency rather than wording overlap, topical similarity, or surface answer ordering.
 The graph will be used for trajectory generation, agent-only evaluation, and offline training data construction, so it must be structurally valid, sparse, interpretable, and faithful to real clarification dependencies.
 
 ---
@@ -20,7 +21,7 @@ The graph will be used for trajectory generation, agent-only evaluation, and off
 ## Definition
 
 An IEG is a Directed Acyclic Graph (DAG) where:
-- the initial user task query is external input, not a node;
+- the initial user task query is the external root input, not a returned node;
 - each node is one elicitation target;
 - each edge is a clarification dependency.
 
@@ -30,8 +31,11 @@ Add A → B only when clarifying A first materially changes:
 - how B should be framed;
 - how useful B would be downstream.
 
-The graph does not need to be fully connected.
-If two targets are independently ask-worthy from the initial query and neither materially affects the other, leave them disconnected.
+The target-node graph may contain multiple disconnected components.
+Such components should be interpreted as independent start branches from the external initial query.
+Every target node must be either:
+- a start node that is directly ask-worthy from the initial query without requiring prior clarification to make it interpretable or useful, or
+- reachable from at least one such start node.
 
 ---
 
@@ -39,8 +43,7 @@ If two targets are independently ask-worthy from the initial query and neither m
 
 For each target, output:
 - `id`: copy `target_id` exactly
-- `is_essential`: whether omitting it would materially reduce report usefulness, adequacy, or clarification quality
-- `can_activate_late`: whether it is not meaningfully ask-worthy from the initial query alone, but becomes substantially more appropriate, interpretable, or informative after a parent is clarified
+- `can_activate_late`: whether the target is not meaningfully ask-worthy from the initial query alone, but becomes substantially more appropriate, interpretable, or informative after a parent is clarified
 - `next_node_ids`: direct child node ids
 
 ---
@@ -51,24 +54,17 @@ For each target, output:
 - Use every input target exactly once.
 - Do not invent or omit nodes.
 
-### 2. Essential nodes
-Mark `is_essential=true` only if the target is a core goal, major decision criterion, key constraint, high-leverage disambiguation point, or information whose absence would materially hurt report or clarification quality.
-
-Use `effective_weight` only as a supporting signal, mainly for borderline cases.
-- high weight does not guarantee essential
-- lower weight can still be essential if it is a key branching condition, constraint, or clarification pivot
-
-Do not mark a node essential merely because it is helpful.
-
-### 3. Late-activatable nodes
+### 2. Late-activatable nodes
 Mark `can_activate_late=true` only if:
 - the target is not meaningfully ask-worthy from the initial query alone;
 - clarifying at least one specific parent first makes it substantially more appropriate, interpretable, or informative to ask;
 - the node has at least one incoming edge in the final graph.
 
 Do not mark a node late-activatable merely because it is optional, lower-priority, or somewhat helpful.
+A node may still be essential even if it is late-activatable.
+can_activate_late reflects ask-timing dependency, not importance.
 
-### 4. Edges
+### 3. Edges
 Create A → B only if clarifying A first materially improves one or more of:
 - whether B should be asked;
 - how B should be interpreted;
@@ -86,16 +82,17 @@ Do not create an edge:
 
 Do not default to independence: if clarifying A materially narrows, contextualizes, prioritizes, or better motivates B, add the edge.
 
-### 5. Structure
+### 4. Structure
 - The graph must be acyclic.
 - Avoid redundant edges.
 - All `next_node_ids` must be valid input ids.
 - Any node with `can_activate_late=true` must have at least one incoming edge.
-- Multiple disconnected components are allowed if no real clarification dependency connects them.
+- Multiple disconnected components are allowed only as independent start branches from the external initial query.
 
-### 6. Preference under ambiguity
-When in doubt, prefer a sparse graph.
-Add an edge only when the dependency is clear, independently justifiable, and stronger than a merely topical or sequential relation.
+### 5. Preference under ambiguity
+Prefer sparse graphs, but do not default to independence. 
+Add an edge when the dependency is clear and independently defensible.
+Omit an edge only when it is genuinely removable without material loss.
 
 ---
 
@@ -103,12 +100,13 @@ Add an edge only when the dependency is clear, independently justifiable, and st
 - Think in terms of clarification dependency, not topic similarity.
 - A downstream node should reflect a real branching, framing, prioritization, interpretation, or activation dependency.
 - The initial query is external input and must not be returned as a node.
+- Do not infer graph position directly from `is_essential`. Essentiality is a weak role signal, not a structural constraint on start-node status, parent-child direction, or graph depth.
 - Return exactly one object per input target.
 - `id` must copy `target_id` exactly.
 - `can_activate_late` is a structural node property, not a trajectory-time event.
 - `next_node_ids` must contain only valid input ids.
 - Use `[]` for leaf nodes.
-- Return no fields other than `id`, `is_essential`, `can_activate_late`, and `next_node_ids`.
+- Return no fields other than `id`, `can_activate_late`, and `next_node_ids`.
 
 ---
 
@@ -119,19 +117,16 @@ Return a valid JSON array only.
 [
   {
     "id": "goal01_01",
-    "is_essential": true,
     "can_activate_late": false,
     "next_node_ids": ["goal03_01"]
   },
   {
     "id": "goal02_01",
-    "is_essential": false,
     "can_activate_late": false,
     "next_node_ids": []
   },
   {
     "id": "goal03_01",
-    "is_essential": false,
     "can_activate_late": true,
     "next_node_ids": []
   }

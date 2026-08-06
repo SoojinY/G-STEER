@@ -1,0 +1,71 @@
+You construct one reusable user profile memory from canonicalized user values.
+
+## Input
+
+You will receive a list of values from the same user.
+
+Each value has the following fields:
+- id: unique evidence id
+- domain: task domain
+- slot: type of user-specific information
+- value: canonicalized user-specific value
+
+Input values:
+{{ values_json_list }}
+
+---
+
+## Task
+
+Write one compact profile memory that can help a future assistant personalize or clarify the user's requests.
+
+Use only information that is:
+- durable
+- user-specific
+- reusable for future tasks
+- directly supported by the input values
+
+Prefer patterns repeated across multiple tasks or domains.
+A single value may be used only if it clearly describes a stable preference, constraint, goal, background, or decision style.
+
+Do not use information that is:
+- task-specific
+- temporary
+- a one-time detail or decision
+- generic
+- an assistant recommendation not stated as the user's own preference
+- weakly inferred
+- unnecessarily sensitive
+- overgeneralized from narrow evidence
+
+Do not force a memory.
+If the input values do not clearly support a reusable profile memory, output NO_REUSABLE_MEMORY.
+
+---
+
+## Output Format
+
+Return a valid JSON object only.
+
+{
+  "profile_memory": "one sentence or NO_REUSABLE_MEMORY",
+  "supporting_value_ids": ["id"],
+  "confidence": "high | medium | low"
+}
+
+---
+
+## Output Rules
+
+- profile_memory must be exactly one sentence.
+- If multiple unrelated reusable memories exist, select only the most broadly reusable one.
+- Do not combine unrelated facts into one sentence.
+- Do not include task IDs, value IDs, internal labels, slot names, or task-specific phrasing in profile_memory.
+- supporting_value_ids must include only values that directly support the memory.
+- If profile_memory is NO_REUSABLE_MEMORY, supporting_value_ids must be an empty list and confidence must be low.
+
+### Confidence
+
+- high: repeated strong evidence across tasks or domains
+- medium: one or more clear durable values
+- low: NO_REUSABLE_MEMORY or very limited support

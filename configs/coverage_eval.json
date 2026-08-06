@@ -1,0 +1,11 @@
+{
+  "method": "G-STEER",
+  "entrypoint": "codes/evaluate_elicitation_target_coverage.py",
+  "local_cached_entrypoint": "scripts/evaluate_coverage.sh",
+  "embedding_model": "sentence-transformers/all-mpnet-base-v2",
+  "text_format": "labeled_newline",
+  "thresholds": [0.45, 0.50, 0.55, 0.60, 0.65, 0.70],
+  "paper_default_threshold": 0.55,
+  "script_default_threshold": 0.55,
+  "metrics": ["Precision", "Recall", "F1", "WCov", "E-WCov"]
+}

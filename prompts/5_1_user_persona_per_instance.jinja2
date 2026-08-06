@@ -1,0 +1,55 @@
+You create a task-relevant persona card for a simulated user.
+
+## Task
+
+Given a user task and a full user persona, extract persona facts that help the simulator maintain the user's background, decision style, and speaking consistency during a clarification dialogue.
+
+The persona card is only contextual evidence.
+Task-specific answers will be provided separately as hidden elicitation target-answer pairs.
+
+---
+
+## Input
+
+### User Task
+{{ task }}
+
+### Full User Persona
+{{ full_persona }}
+
+---
+
+## Instructions
+
+Use only facts explicitly supported by the full user persona.
+
+A fact is relevant if it affects how the user frames the request, interprets options, evaluates recommendations, or communicates preferences.
+Do not include facts merely because they share a topic with the task.
+
+Include high-level facts about academic or professional background,broad interests, prior experience, decision-making style, stable evaluation preferences, communication or planning style
+Exclude unrelated lifestyle, family, health, entertainment, shopping, hobby, pet, and detailed financial information, unless needed for basic task context.
+
+Do not include information that would directly answer a clarification question about the task.
+Do not infer task-specific preferences, constraints, goals, or choices from broad persona facts.
+Do not mention missing information.
+Do not use elicitation criteria, elicitation targets, or answer seeds.
+
+Extract 5-10 atomic facts.
+
+The summary must use only information already listed in relevant_facts.
+If few relevant facts are available, write a shorter summary instead of adding new details.
+
+---
+
+## Output Format
+
+Return valid JSON only.
+
+{
+  "relevant_facts": [
+    "fact 1",
+    "fact 2",
+    "fact 3"
+  ],
+  "persona_summary": "A concise 1-3 sentence summary based only on relevant_facts."
+}

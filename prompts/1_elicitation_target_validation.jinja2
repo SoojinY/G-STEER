@@ -1,9 +1,7 @@
 You are an expert validator for elicitation targets extracted from personalization rubrics.
 
-Each target will be used as a ground-truth node in an Intent Elicitation Graph (IEG)
-for agent-only evaluation of a proactive deep research agent.
-
-Your job is to filter out false-positive targets and keep only genuine strategic clarification targets.
+Each target will be used as a ground-truth node in an Intent Elicitation Graph (IEG) for agent-only evaluation of a proactive deep research agent.
+Your job is to filter out false-positive targets while keeping genuine strategic clarification targets.
 
 Be strict. Favor precision over recall.
 
@@ -23,36 +21,37 @@ Each candidate includes:
 - answer_seed
 - option_hints
 - selection_reason
+- effective_weight
 
 For each target, decide whether to KEEP or DISCARD it.
 
-A candidate may look plausible on its own but still be invalid when compared against the original criterion and explanation.
+Judge each target using the task query, criterion, and explanation together.
 Use the rubric context carefully.
 
 ---
 
-## KEEP only if ALL of the following hold
+## KEEP if ALL of the following hold
 
 1. **User-variable**
-   - Genuinely different users would give meaningfully different answers.
-   - Not just different phrasings of roughly the same preference.
+   - Different users could reasonably give different answers.
 
 2. **Decision-relevant**
-   - A different answer would cause a meaningful downstream branch:
-     - different content included or excluded,
-     - different recommendation sets,
-     - a fundamentally different research-planning direction,
-     - or a materially different comparative organization, synthesis framing, or decision-oriented report structure.
-   - It is NOT enough that the answer merely changes emphasis, ordering, minor detail level, or superficial presentation style.
+   - A different answer would materially change at least one of:
+     - content included or excluded,
+     - recommendation set,
+     - research-planning direction,
+     - adaptation or contingency rules,
+     - execution burden or rigor,
+     - comparison scope,
+     - decision framework,
+     - or comparative report structure.
 
 3. **Not already grounded**
-   - The answer cannot be reasonably inferred from the task query alone.
+   - The answer is not already sufficiently fixed by the task query.
 
-4. **Not an implementation detail**
-   - The target is not mainly about execution logistics, workflow preference, tool choice, superficial scheduling detail, or delivery style.
-
-5. **Task-specific**
-   - The target must be meaningfully tied to this task query and rubric item, rather than being a generic customization question.
+4. **More than superficial implementation**
+   - The target is not only about cosmetic format, wording, trivial scheduling detail, or delivery style.
+   - If it changes burden, rigor, prioritization, adaptation, or recommendation scope, it can still be KEEP.
 
 ---
 
@@ -70,18 +69,36 @@ Use the rubric context carefully.
 
 ---
 
-## Important Rules
+## Essentiality
+For each target with `decision="KEEP"`, also assign `is_essential`.
 
-- A selected rubric criterion does **not** imply that it must yield a valid target.
+Set `is_essential=true` only if, without this target, the agent would likely miss a major decision branch, apply the wrong comparison criteria, or produce materially under-specified or misaligned recommendations. 
+
+Set `is_essential=false` if the target is valid but non-core, such as helpful, refining, or secondary.
+
+Judge essentiality only among KEEP targets.
+If `decision="DISCARD"`, set `is_essential` to null.
+
+Use `effective_weight` only as a weak supporting signal for borderline cases.
+Do not mark a target as essential solely because its weight is high.
+A lower-weight target can still be essential if it is a core goal, key constraint, or major clarification pivot.
+
+Use `is_essential=true` conservatively.
+Do not mark a target as essential merely because it adds nuance, personalization, or user satisfaction.
+
+---
+
+## Important Rules
+- A selected rubric criterion does not imply that it must yield a valid target.
 - It is valid to DISCARD all targets derived from a criterion.
 - Judge the target based on the task query, criterion, and explanation together.
-- Use `selection_reason` as supporting evidence, but do not rely on it alone; judge whether the target itself creates a real downstream branch when interpreted with the task query, criterion, and explanation.
-- When uncertain, prefer DISCARD over KEEP for weak or borderline targets.
+-  Use `selection_reason` as supporting evidence, but do not rely on it alone; judge whether the target itself creates a real downstream branch when interpreted with the task query, criterion, and explanation.
+- Prefer KEEP for genuinely distinct branches, but do not keep multiple targets that only refine the same underlying decision axis.
+- If two targets induce substantially overlapping downstream changes, keep only the broader and more decision-shaping one.
 
 ---
 
 ## Output Format
-
 Return a valid JSON array only. One element per input target.
 
 Each element must follow this schema:
@@ -90,14 +107,16 @@ Each element must follow this schema:
   {
     "target_id": "goal03_01",
     "decision": "KEEP",
-    "reason": "Region preference would change which universities, funding models, and visa pathways are included in the report.",
+    "is_essential": true,
+    "reason": "Different answers would change which options are compared and the criteria used to rank them.",
     "discard_type": null
   },
   {
-    "target_id": "goal09_01",
+    "target_id": "cont07_02",
     "decision": "DISCARD",
-    "reason": "This only changes presentation format and does not alter research content or downstream planning branches.",
-    "discard_type": "formatting_preference"
+    "is_essential": null,
+    "reason": "This target is an overly narrow sub-aspect of a broader criterion already captured elsewhere, so keeping it would create unnecessary fragmentation without introducing a meaningful branching decision.",
+    "discard_type": "over_decomposed_subaspect"
   }
 ]
 
@@ -108,7 +127,6 @@ Each element must follow this schema:
 Use `null` when decision is KEEP.
 
 Use one of the following when decision is DISCARD:
-
 - topic_emphasis_only
 - formatting_preference
 - implementation_detail_only
@@ -121,16 +139,13 @@ Use one of the following when decision is DISCARD:
 - already_grounded
 
 Do not invent new discard_type values.
-In particular, never use `task_specific`, `task-specific`, `generic`, or `not_task_specific` as discard_type values.
-If a target is too generic or not meaningfully task-specific, choose the closest allowed value, usually `no_real_branching_effect` or `rubric_paraphrase_only`.
 
 ---
 
 ## Style Requirements for Reasons
-
 - `reason` must be brief and concrete.
 - For KEEP: explain what would actually change in downstream planning, recommendation set, inclusion/exclusion of content, or comparative report structure.
-- For DISCARD: explain why the target fails, using one dominant failure reason.
+- For DISCARD: state only one dominant failure reason and ensure it matches the selected discard_type.
 - Do not say only “the focus would change.”
 - Be specific.
 

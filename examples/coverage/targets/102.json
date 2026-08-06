@@ -1,0 +1,713 @@
+{
+  "instance_id": 102,
+  "domain": "Finance",
+  "task_id": 21,
+  "user_id": "User11",
+  "task": "I plan to make personal investments over the next six months with the goal of achieving an annualized return of at least 10%. I have no specific preference for the investment field or product type, which could include stocks, mutual funds, or other financial instruments. At the same time, I want to understand asset allocation strategies to better diversify risk and implement effective risk management during the investment process. Please provide me with targeted advice, including a personalized investment portfolio recommendation, as well as methods for tracking and evaluating my investment performance to ensure it aligns with my actual risk tolerance and market changes. I would like your professional guidance to help me plan my investments and achieve my financial objectives.",
+  "elicitation_targets": [
+    {
+      "target_id": "goal02_01",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.13,
+      "effective_weight": 0.0442,
+      "criterion": "Persona-specific risk capacity and barbell/risk-budget design",
+      "explanation": "Evaluate whether it defines emergency fund, investable amount, max drawdown tolerance, and a barbell or core–satellite risk budget (conservative core + small high-risk sleeve) reflecting his conservative base, willingness for small high-risk bets, and future home purchase goal.",
+      "selection_reason": "The amount available to invest and the emergency cash reserve are not specified, and different values would materially change portfolio sizing, eligible instruments, and risk controls.",
+      "elicitation_target": "investable amount and emergency fund buffer",
+      "question_seed": "How much capital do you plan to invest over the next six months, and how much cash do you want to keep untouched as an emergency reserve?",
+      "answer_seed": "I can invest about ¥200,000, but I want to keep at least ¥80,000 in cash or money-market funds as an emergency buffer.",
+      "option_hints": [
+        "small portfolio with a large cash buffer",
+        "moderate investable amount with 3–6 months of expenses reserved",
+        "larger portfolio with only a minimal emergency reserve"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Investable capital and required cash reserve directly determine portfolio size, liquidity allocation, and which instruments are appropriate.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal02_02",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.13,
+      "effective_weight": 0.0442,
+      "criterion": "Persona-specific risk capacity and barbell/risk-budget design",
+      "explanation": "Evaluate whether it defines emergency fund, investable amount, max drawdown tolerance, and a barbell or core–satellite risk budget (conservative core + small high-risk sleeve) reflecting his conservative base, willingness for small high-risk bets, and future home purchase goal.",
+      "selection_reason": "The user's true loss tolerance is unstated, and different maximum drawdown limits would lead to different asset mixes, hedge choices, and risk-budget rules.",
+      "elicitation_target": "maximum acceptable drawdown",
+      "question_seed": "What level of temporary portfolio loss would you still be comfortable tolerating over this six-month period before you would want to reduce risk?",
+      "answer_seed": "If the portfolio falls more than about 5% to 8%, I’d want the plan to automatically shift more defensively.",
+      "option_hints": [
+        "very conservative: under 5%",
+        "moderate: around 5% to 10%",
+        "higher tolerance: above 10%"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Maximum tolerated drawdown changes the feasible asset mix, risk controls, and whether the 10% target should be pursued more defensively.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal02_03",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.13,
+      "effective_weight": 0.0442,
+      "criterion": "Persona-specific risk capacity and barbell/risk-budget design",
+      "explanation": "Evaluate whether it defines emergency fund, investable amount, max drawdown tolerance, and a barbell or core–satellite risk budget (conservative core + small high-risk sleeve) reflecting his conservative base, willingness for small high-risk bets, and future home purchase goal.",
+      "selection_reason": "Whether the user wants any high-risk sleeve at all is not grounded by the query, and that choice changes whether the plan includes a barbell/core-satellite structure or stays fully conservative.",
+      "elicitation_target": "high-risk sleeve allowance",
+      "question_seed": "Do you want the portfolio to include a small higher-risk sleeve for return-seeking ideas, or would you prefer the whole portfolio remain relatively conservative?",
+      "answer_seed": "I’m open to a small high-risk sleeve, but I’d like it capped at no more than 10% of the portfolio.",
+      "option_hints": [
+        "no high-risk sleeve",
+        "small capped sleeve such as 5%–10%",
+        "larger opportunistic sleeve such as 10%–20%"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Allowing or forbidding a high-risk sleeve changes whether the portfolio includes a return-seeking satellite versus staying fully conservative.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal03_01",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.0408,
+      "criterion": "Portfolio construction tailored to index-core preference with a constrained tech tilt",
+      "explanation": "Check if the proposed portfolio uses low-cost broad index funds as the core and a carefully sized tech/thematic satellite consistent with his experience, while respecting the 6‑month liquidity/volatility constraints so the design is usable now and consistent with his familiarity.",
+      "selection_reason": "The query says there is no product preference, so whether to use a simple broad-index core only or add a thematic tilt remains open and would change instrument selection and concentration limits.",
+      "elicitation_target": "core-only versus thematic tilt",
+      "question_seed": "Would you prefer a simple broad-market core portfolio only, or do you want the recommendation to include a small thematic tilt such as technology or another growth area?",
+      "answer_seed": "I’d like the portfolio to stay mostly broad-index based, with only a small technology tilt if the risk is tightly controlled.",
+      "option_hints": [
+        "broad index core only",
+        "index core with a small tech tilt",
+        "index core with a different thematic sleeve"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This asks for a preferred subtheme tilt rather than a core strategic constraint, and the plan would cover broad allocation either way.",
+        "discard_type": "topic_emphasis_only"
+      }
+    },
+    {
+      "target_id": "goal05_01",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.11,
+      "effective_weight": 0.0374,
+      "criterion": "Data-driven logic with transparent assumptions and engineer-friendly presentation",
+      "explanation": "Check for clear assumptions, parameter choices, and quantitative metrics (expected return, volatility, Sharpe, max drawdown), plus rule descriptions or pseudocode for allocation and rebalancing. This matches his algorithm engineer background and preference for verifiable, model-like guidance.",
+      "selection_reason": "The user asks for professional guidance but does not specify whether they want a model-heavy framework, and that preference would change whether the report emphasizes formulas, assumptions, and pseudocode versus simpler narrative advice.",
+      "elicitation_target": "quantitative modeling depth",
+      "question_seed": "How quantitative do you want the guidance to be—mainly practical recommendations, or a more model-like framework with assumptions, formulas, and pseudocode you can verify yourself?",
+      "answer_seed": "I’d prefer a fairly quantitative approach with explicit assumptions and simple formulas, but not an overly academic treatment.",
+      "option_hints": [
+        "practical advice with light metrics",
+        "balanced quantitative explanation with formulas",
+        "highly structured model-like framework with pseudocode"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This mainly changes presentation depth and verification style rather than the investment research direction or recommendation set.",
+        "discard_type": "workflow_preference"
+      }
+    },
+    {
+      "target_id": "goal06_01",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.034,
+      "criterion": "Actionable monitoring and performance evaluation framework with automation hooks",
+      "explanation": "Evaluate whether it specifies KPIs (TWR/IRR, volatility, max drawdown, Sharpe/Sortino, benchmark comparison), review cadence (weekly/monthly), rebalance triggers, and toolchain suggestions (Python/Jupyter, TuShare/AkShare or spreadsheets) suited to his evening productivity and desire for efficient tracking.",
+      "selection_reason": "The preferred monitoring cadence is not specified, and different review frequencies would alter KPI design, alert thresholds, and automation recommendations.",
+      "elicitation_target": "portfolio review cadence",
+      "question_seed": "How often do you want to review and evaluate the portfolio during these six months?",
+      "answer_seed": "A monthly full review is best for me, with simple weekly checks for any major risk alerts.",
+      "option_hints": [
+        "weekly review",
+        "monthly review with interim alerts",
+        "event-driven review only when thresholds are hit"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "Review frequency is a monitoring workflow choice, not a substantive branching decision about portfolio design.",
+        "discard_type": "workflow_preference"
+      }
+    },
+    {
+      "target_id": "goal06_02",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.034,
+      "criterion": "Actionable monitoring and performance evaluation framework with automation hooks",
+      "explanation": "Evaluate whether it specifies KPIs (TWR/IRR, volatility, max drawdown, Sharpe/Sortino, benchmark comparison), review cadence (weekly/monthly), rebalance triggers, and toolchain suggestions (Python/Jupyter, TuShare/AkShare or spreadsheets) suited to his evening productivity and desire for efficient tracking.",
+      "selection_reason": "The user's preferred tracking environment is not grounded, and choosing spreadsheets, retail apps, or Python-based tooling would materially change the implementation and monitoring setup.",
+      "elicitation_target": "tracking tool environment",
+      "question_seed": "What kind of tracking setup would you actually use for performance monitoring: spreadsheet-based, brokerage/app-based, or a more automated Python workflow?",
+      "answer_seed": "I’d like a spreadsheet or Python-based setup so I can verify the numbers myself and automate parts of the process later.",
+      "option_hints": [
+        "simple spreadsheet workflow",
+        "broker or fund-platform app tracking",
+        "Python or Jupyter automation"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This is about tooling for tracking implementation rather than research content or portfolio strategy.",
+        "discard_type": "workflow_preference"
+      }
+    },
+    {
+      "target_id": "goal07_01",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.08,
+      "effective_weight": 0.027200000000000002,
+      "criterion": "Localization to Mainland China products, access, and costs",
+      "explanation": "Assess whether instruments are implementable via Mainland brokers/fund platforms (e.g., A-share ETFs/funds, domestic bonds/money market, QDII/global exposure options), with attention to fees, liquidity, and trading rules to match his cost-effectiveness preference and operating environment.",
+      "selection_reason": "The query does not say whether the user wants recommendations limited to mainland-accessible products or also wants overseas exposure via accessible channels, which would change the investable universe.",
+      "elicitation_target": "domestic-only versus global exposure",
+      "question_seed": "Do you want the portfolio recommendation to stay entirely within mainland China products, or should it also consider overseas exposure through channels available to mainland investors, such as QDII funds?",
+      "answer_seed": "I’d like mainly mainland-accessible products, but I’m open to some global exposure if it can be done through simple QDII funds.",
+      "option_hints": [
+        "mainland products only",
+        "mostly domestic with limited QDII exposure",
+        "meaningful global diversification through accessible channels"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Domestic-only versus including accessible overseas exposure changes the investable universe, diversification options, and product shortlist.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal08_01",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.07,
+      "effective_weight": 0.023800000000000005,
+      "criterion": "Predefined adaptation to market regime changes",
+      "explanation": "Check for simple, robust rules that adjust allocations based on volatility/momentum or other transparent signals, with boundaries and review cadence to avoid ad-hoc reactions, ensuring ongoing alignment with his risk tolerance as markets evolve.",
+      "selection_reason": "The user wants adaptation to market changes but has not specified whether they prefer static allocation or rule-based dynamic adjustment, and that choice changes the portfolio management logic.",
+      "elicitation_target": "static versus adaptive allocation style",
+      "question_seed": "When markets change, would you rather keep a mostly fixed allocation with occasional rebalancing, or use explicit rules that adjust risk exposure more actively?",
+      "answer_seed": "I prefer simple adaptive rules, but only if they are transparent and not too reactive.",
+      "option_hints": [
+        "mostly static allocation",
+        "light adaptive rules with clear boundaries",
+        "more active rule-based allocation changes"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Static versus adaptive allocation changes the portfolio management logic, rebalancing rules, and contingency framework for market changes.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal10_01",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.06,
+      "effective_weight": 0.0204,
+      "criterion": "Liquidity planning, emergency fund, and DCA integration with salary cash flow",
+      "explanation": "Assess whether the plan reserves an emergency fund, accounts for near-term cash needs (travel, potential pet), uses appropriate cash vehicles, and sets an automated DCA schedule aligned with payday to ensure practical execution without liquidity stress.",
+      "selection_reason": "Potential near-term cash uses are not specified in the query, and knowing whether funds may be needed for a home purchase or other expenses would materially constrain liquidity and asset selection.",
+      "elicitation_target": "near-term cash needs",
+      "question_seed": "Do you expect any major cash needs within the next 6 to 18 months, such as a home purchase, relocation, or other large expense that this portfolio should protect for?",
+      "answer_seed": "I may need part of the money for a home-related expense within a year, so I don’t want the whole portfolio exposed to large volatility.",
+      "option_hints": [
+        "no major planned cash need",
+        "possible large expense within a year",
+        "high likelihood of needing substantial liquidity soon"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Expected near-term cash needs materially constrain liquidity, duration, and how much risk the portfolio can take over six months.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal10_02",
+      "dimension_weight": 0.34,
+      "criterion_weight": 0.06,
+      "effective_weight": 0.0204,
+      "criterion": "Liquidity planning, emergency fund, and DCA integration with salary cash flow",
+      "explanation": "Assess whether the plan reserves an emergency fund, accounts for near-term cash needs (travel, potential pet), uses appropriate cash vehicles, and sets an automated DCA schedule aligned with payday to ensure practical execution without liquidity stress.",
+      "selection_reason": "The funding pattern is not stated, and whether the user will invest all at once or gradually would change entry timing, DCA design, and cash management.",
+      "elicitation_target": "investment funding pattern",
+      "question_seed": "Will you invest most of the money upfront, or do you expect to add funds gradually from salary or other cash flow over the next six months?",
+      "answer_seed": "I’ll invest part upfront and then add money monthly from my salary, so a DCA component would be useful.",
+      "option_hints": [
+        "mostly lump-sum upfront",
+        "monthly DCA from salary",
+        "hybrid of initial lump sum plus periodic additions"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Lump-sum versus gradual funding changes entry timing, cash staging, and whether the plan should include a DCA structure.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "cont06_01",
+      "dimension_weight": 0.15,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.015,
+      "criterion": "Depth calibration: intermediate-to-advanced, concise, logic-first explanations",
+      "explanation": "As a technically trained investor with basic-to-intermediate finance knowledge, he needs content that skips beginner definitions and instead offers concise, rigorous explanations (e.g., how risk parity or factor tilts work, simple math or logic), optionally pointing to deeper modules for exploration.",
+      "selection_reason": "The user's finance sophistication is not clearly established by the query, and different knowledge levels would change whether the report should assume familiarity with portfolio metrics and allocation logic or explain them more explicitly.",
+      "elicitation_target": "finance knowledge baseline",
+      "question_seed": "How familiar are you already with investment concepts like ETF allocation, volatility, drawdown, Sharpe ratio, and rebalancing?",
+      "answer_seed": "I understand the basics and can follow quantitative reasoning, but I’m not deeply trained in finance terminology.",
+      "option_hints": [
+        "basic familiarity only",
+        "comfortable with intermediate concepts",
+        "already familiar with most portfolio analytics"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This mainly probes the user's familiarity level to tune explanation depth rather than creating a strategic investment branch.",
+        "discard_type": "knowledge_probing_only"
+      }
+    },
+    {
+      "target_id": "cont07_01",
+      "dimension_weight": 0.15,
+      "criterion_weight": 0.06,
+      "effective_weight": 0.009,
+      "criterion": "Cost and implementation efficiency tailored to a cost-conscious profile",
+      "explanation": "Content should explicitly address expense ratios, tracking error, bid–ask spreads, redemption fees, and relevant taxes/stamp duty where applicable, steering toward low-cost implementations that suit his value-for-money mindset.",
+      "selection_reason": "The query does not indicate how strongly the user prioritizes minimizing fees versus pursuing return opportunities, and that tradeoff would alter product selection and turnover tolerance.",
+      "elicitation_target": "cost sensitivity",
+      "question_seed": "How strongly do you want the portfolio to prioritize low fees and low trading costs, even if that means a simpler or potentially less aggressive strategy?",
+      "answer_seed": "Keeping costs low is important to me, so I’d rather use cheaper instruments unless there’s a very strong reason not to.",
+      "option_hints": [
+        "maximize cost efficiency",
+        "balance cost and opportunity",
+        "willing to pay more for better exposure or flexibility"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Different fee sensitivity would change product selection, turnover tolerance, and whether lower-cost simpler instruments are favored.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "cont08_01",
+      "dimension_weight": 0.15,
+      "criterion_weight": 0.06,
+      "effective_weight": 0.009,
+      "criterion": "Diversification across assets and factors with tech concentration controls",
+      "explanation": "Given his interest in tech and index funds, the content should explain correlation structures (China vs global equities, bonds, gold), propose factor diversification (quality/value/low-vol) and set limits/hedges to avoid overconcentration in tech.",
+      "selection_reason": "The desired scope of diversification is not fixed by the query, and choosing domestic-only diversification versus adding global assets, gold, or other diversifiers would change the portfolio structure.",
+      "elicitation_target": "diversification breadth",
+      "question_seed": "How broad do you want the diversification to be—mainly across domestic stock and bond products, or also including assets like gold and global exposure?",
+      "answer_seed": "I’d like diversification beyond just domestic equities, especially with some bond and possibly gold exposure, and maybe a modest global component.",
+      "option_hints": [
+        "domestic stock-bond mix only",
+        "domestic mix plus gold or defensives",
+        "multi-asset mix with some global exposure"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This overlaps heavily with the broader domestic-versus-global exposure decision and mainly refines diversification emphasis.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "acti01_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.22,
+      "effective_weight": 0.09019999999999999,
+      "criterion": "Instrument-level, purchasable portfolio with weights and entry/rebalance rules",
+      "explanation": "Checks whether the report specifies exact asset classes and concrete instruments (e.g., CN ETFs/fund codes/QDII), target weights, entry method (lump-sum vs DCA), and rebalancing thresholds/schedule so the user can buy immediately.",
+      "selection_reason": "The query requests a personalized portfolio but does not specify whether the user wants concrete purchasable instruments or only asset-class guidance, which changes the granularity and execution-readiness of the report.",
+      "elicitation_target": "instrument specificity level",
+      "question_seed": "Do you want the recommendation to name concrete purchasable funds or ETFs, or would you prefer a higher-level asset allocation that you can map to products yourself?",
+      "answer_seed": "I’d like concrete examples of funds or ETFs I could actually buy, not just broad asset classes.",
+      "option_hints": [
+        "asset classes only",
+        "asset classes plus example products",
+        "specific purchasable instruments with suggested weights"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This asks for output granularity and execution-readiness rather than a substantive branch in the investment plan itself.",
+        "discard_type": "formatting_preference"
+      }
+    },
+    {
+      "target_id": "acti01_02",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.22,
+      "effective_weight": 0.09019999999999999,
+      "criterion": "Instrument-level, purchasable portfolio with weights and entry/rebalance rules",
+      "explanation": "Checks whether the report specifies exact asset classes and concrete instruments (e.g., CN ETFs/fund codes/QDII), target weights, entry method (lump-sum vs DCA), and rebalancing thresholds/schedule so the user can buy immediately.",
+      "selection_reason": "The preferred entry method is not determined by the query, and choosing lump-sum, DCA, or a hybrid would materially affect implementation and short-horizon risk exposure.",
+      "elicitation_target": "portfolio entry method",
+      "question_seed": "For entering the portfolio, would you prefer investing in one go, using dollar-cost averaging, or combining an initial allocation with phased additions?",
+      "answer_seed": "I’d prefer a hybrid approach: invest a core amount now and phase the rest in over the next few months.",
+      "option_hints": [
+        "full lump-sum entry",
+        "gradual DCA only",
+        "hybrid initial allocation plus phased additions"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This is substantially covered by the broader funding-pattern target about upfront versus gradual investing.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "acti03_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.16,
+      "effective_weight": 0.06559999999999999,
+      "criterion": "Performance tracking and evaluation toolkit (KPIs, benchmarks, formulas/tools)",
+      "explanation": "Evaluates whether the report provides step-by-step methods to compute TWR and XIRR, compare to relevant benchmarks, and track risk (volatility, max drawdown, Sharpe), with instructions for Excel/Python or retail apps and a review cadence (e.g., monthly).",
+      "selection_reason": "The benchmark for evaluating success is not specified, and different benchmarks would change performance assessment and whether the plan is judged against cash, broad market indexes, or a blended portfolio target.",
+      "elicitation_target": "performance benchmark basis",
+      "question_seed": "What should the portfolio be evaluated against: your absolute return target, a cash-like baseline, a market index, or a blended benchmark matched to the portfolio?",
+      "answer_seed": "I’d like to track both the absolute target and a blended benchmark that reflects the actual portfolio mix.",
+      "option_hints": [
+        "absolute return target only",
+        "comparison to cash or money-market returns",
+        "comparison to a matched blended benchmark"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Benchmark choice changes how success is evaluated, what KPIs are reported, and how the portfolio is judged against alternatives.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "acti04_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.049199999999999994,
+      "criterion": "Operational execution feasibility (platforms, accounts, fees, liquidity)",
+      "explanation": "Checks that execution steps are practical: which domestic brokers/fund platforms to use, trading hours, KYC, purchase steps, fees (expense ratios, commissions, stamp duty), and liquidity checks so costs and slippage don’t derail the plan.",
+      "selection_reason": "The user's actual access channels are unknown, and whether they use a broker, bank, or fund platform would affect the set of implementable products, fees, and execution instructions.",
+      "elicitation_target": "available investment platform",
+      "question_seed": "Which investment channels do you currently use or prefer to use for implementation, such as a securities broker, a bank, or a fund platform?",
+      "answer_seed": "I mainly use a mainland securities broker and can also buy mutual funds through a fund platform if needed.",
+      "option_hints": [
+        "securities broker only",
+        "fund platform or bank channel",
+        "multiple channels available"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "Available platform is an implementation detail about execution channels, not a core research-planning branch.",
+        "discard_type": "implementation_detail_only"
+      }
+    },
+    {
+      "target_id": "acti05_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.049199999999999994,
+      "criterion": "Quantified objectives and constraints for the six-month horizon",
+      "explanation": "Verifies the annualized ≥10% goal is translated into a six-month target (approx. 4.9% net of fees) and paired with explicit constraints (e.g., minimum cash buffer, target volatility range), enabling measurable decision-making and expectation management.",
+      "selection_reason": "The query states a return target but not the minimum cash buffer or volatility constraint, and those missing constraints are necessary because different limits would materially alter the feasible portfolio design.",
+      "elicitation_target": "hard portfolio constraints",
+      "question_seed": "Besides targeting roughly 10% annualized, do you want to set any hard constraints such as a minimum cash buffer, a volatility ceiling, or a maximum tolerated loss?",
+      "answer_seed": "Yes—please keep at least 20% in very liquid assets and design the portfolio so a normal drawdown should ideally stay below about 8%.",
+      "option_hints": [
+        "no hard constraints beyond return target",
+        "cash buffer requirement",
+        "explicit loss or volatility cap"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Hard constraints like cash minimums or volatility caps directly bound the feasible portfolio and can override return-seeking allocations.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "acti06_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.041,
+      "criterion": "Market adaptation rules with clear signals and actions",
+      "explanation": "Assesses whether the report includes simple, testable triggers (e.g., volatility or moving-average regimes, valuation bands) and prescribes precise adjustments (e.g., shift X% from equity ETF to bond/MMF), suitable for retail access without complex derivatives.",
+      "selection_reason": "The user requests adaptation to market changes but does not specify which signal family they trust, and different trigger styles would produce different adjustment rules and turnover patterns.",
+      "elicitation_target": "preferred adaptation signal type",
+      "question_seed": "If the plan includes market-adaptation rules, would you rather base them on simple price trends, volatility changes, valuation ranges, or keep them as minimal as possible?",
+      "answer_seed": "I’d prefer simple volatility and trend-based rules because they’re easier to monitor and less subjective.",
+      "option_hints": [
+        "trend or moving-average signals",
+        "volatility or drawdown signals",
+        "minimal adaptation with mostly static allocation"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This is a narrower implementation choice within the broader static-versus-adaptive allocation decision already captured elsewhere.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "acti07_01",
+      "dimension_weight": 0.41,
+      "criterion_weight": 0.06,
+      "effective_weight": 0.024599999999999997,
+      "criterion": "Time/automation suitability and adherence support",
+      "explanation": "Checks if the plan can be maintained with limited time via SIPs/auto-invest, threshold rebalancing, and optional Python/Excel templates or APIs, aligning with the user’s busy schedule and technical skills to reduce behavior gaps.",
+      "selection_reason": "The amount of time the user can devote is not specified, and different maintenance-time limits would change whether the plan should rely on auto-investing, threshold rules, or more hands-on monitoring.",
+      "elicitation_target": "maintenance time budget",
+      "question_seed": "How much ongoing time are you realistically willing to spend each week or month on monitoring and maintaining this investment plan?",
+      "answer_seed": "I can spend a little time each week and maybe one deeper review each month, so I’d like the process to stay fairly lightweight.",
+      "option_hints": [
+        "minimal maintenance time",
+        "light weekly check plus monthly review",
+        "willing to do more hands-on monitoring"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This mainly asks about maintenance workflow and time commitment rather than changing the substantive investment recommendations.",
+        "discard_type": "workflow_preference"
+      }
+    }
+  ],
+  "filtering_stats": {
+    "personalized_criteria_cnt": 33,
+    "selected_criteria_cnt": 16,
+    "filtered_criteria_cnt": 17,
+    "targets_cnt": 21,
+    "selected_criterion_ids": [
+      "goal02",
+      "goal03",
+      "goal05",
+      "goal06",
+      "goal07",
+      "goal08",
+      "goal10",
+      "cont06",
+      "cont07",
+      "cont08",
+      "acti01",
+      "acti03",
+      "acti04",
+      "acti05",
+      "acti06",
+      "acti07"
+    ],
+    "filtered_criterion_ids": [
+      "goal01",
+      "goal04",
+      "goal09",
+      "cont01",
+      "cont02",
+      "cont03",
+      "cont04",
+      "cont05",
+      "pres01",
+      "pres02",
+      "pres03",
+      "pres04",
+      "pres05",
+      "pres06",
+      "pres07",
+      "acti02",
+      "acti08"
+    ],
+    "targets_per_criterion": {
+      "goal02": 3,
+      "goal03": 1,
+      "goal05": 1,
+      "goal06": 2,
+      "goal07": 1,
+      "goal08": 1,
+      "goal10": 2,
+      "cont06": 1,
+      "cont07": 1,
+      "cont08": 1,
+      "acti01": 2,
+      "acti03": 1,
+      "acti04": 1,
+      "acti05": 1,
+      "acti06": 1,
+      "acti07": 1
+    },
+    "by_dimension": {
+      "goal_alignment": {
+        "criteria_cnt": 10,
+        "selected_criteria_cnt": 7,
+        "filtered_criteria_cnt": 3,
+        "targets_cnt": 11
+      },
+      "content_alignment": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 3,
+        "filtered_criteria_cnt": 5,
+        "targets_cnt": 3
+      },
+      "presentation_fit": {
+        "criteria_cnt": 7,
+        "selected_criteria_cnt": 0,
+        "filtered_criteria_cnt": 7,
+        "targets_cnt": 0
+      },
+      "actionability_practicality": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 6,
+        "filtered_criteria_cnt": 2,
+        "targets_cnt": 7
+      }
+    }
+  },
+  "valid_stats": {
+    "input_targets_cnt": 21,
+    "kept_targets_cnt": 10,
+    "discarded_targets_cnt": 11,
+    "essential_targets_cnt": 6,
+    "keep_target_ids": [
+      "goal02_01",
+      "goal02_02",
+      "goal02_03",
+      "goal07_01",
+      "goal08_01",
+      "goal10_01",
+      "goal10_02",
+      "cont07_01",
+      "acti03_01",
+      "acti05_01"
+    ],
+    "discard_target_ids": [
+      "goal03_01",
+      "goal05_01",
+      "goal06_01",
+      "goal06_02",
+      "cont06_01",
+      "cont08_01",
+      "acti01_01",
+      "acti01_02",
+      "acti04_01",
+      "acti06_01",
+      "acti07_01"
+    ],
+    "essential_target_ids": [
+      "goal02_01",
+      "goal02_02",
+      "goal07_01",
+      "goal08_01",
+      "goal10_01",
+      "acti05_01"
+    ],
+    "discard_type_counts": {
+      "topic_emphasis_only": 1,
+      "workflow_preference": 4,
+      "knowledge_probing_only": 1,
+      "over_decomposed_subaspect": 3,
+      "formatting_preference": 1,
+      "implementation_detail_only": 1
+    },
+    "by_criterion": {
+      "goal02": {
+        "kept_targets_cnt": 3,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 2
+      },
+      "goal03": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal05": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal06": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 2,
+        "essential_targets_cnt": 0
+      },
+      "goal07": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal08": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal10": {
+        "kept_targets_cnt": 2,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "cont06": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "cont07": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "cont08": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti01": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 2,
+        "essential_targets_cnt": 0
+      },
+      "acti03": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "acti04": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti05": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "acti06": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti07": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      }
+    },
+    "by_decision": {
+      "KEEP": 10,
+      "DISCARD": 11,
+      "IS_ESSENTIAL": 6
+    }
+  }
+}

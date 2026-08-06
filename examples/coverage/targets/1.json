@@ -1,0 +1,560 @@
+{
+  "instance_id": 1,
+  "domain": "Education",
+  "task_id": 1,
+  "user_id": "User1",
+  "task": "I want to advance my academic qualifications. I plan to apply for PhD programs in artificial intelligence abroad within the next 1–2 years, but I have not yet decided on a specific research direction. I would like to understand the research strengths, curriculum structure, academic resources, and employment prospects of universities in different countries and regions (for example, North America, Europe, and Asia). At the same time, I care about the application requirements (language requirements, ways to strengthen my background, research or internship experience), tuition and scholarship policies, and how to create a competitive application plan based on my own circumstances. Please help me outline the characteristics of institutions and programs in the major countries/regions, list typical representative universities, and provide recommendations on choosing a direction and improving my background.",
+  "elicitation_targets": [
+    {
+      "target_id": "goal01_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.16,
+      "effective_weight": 0.05280000000000001,
+      "criterion": "Direction discovery tailored to DL/NLP/algorithms with actionable validation steps",
+      "explanation": "Evaluate whether the article recognizes User A’s undecided direction within DL/NLP/algorithms and provides a structured method to refine it (e.g., subfield map across foundation models, NLP, multimodal, ML theory/optimization, efficient/robust/trustworthy AI) plus concrete validation tasks suitable for his habits (paper replication, small evening micro-projects, curated reading lists, targeted open-source issues). This leverages his GitHub usage, evening productivity, and love for technical detail to reach a confident direction choice.",
+      "selection_reason": "Because the user has not chosen among DL, NLP, and algorithms, their preferred candidate subfields would change which subfield map, validation tasks, and exploratory resources the report should include.",
+      "elicitation_target": "candidate AI subfields to explore",
+      "question_seed": "Which research directions do you most want compared as you narrow your PhD focus—such as NLP, multimodal/foundation models, computer vision, ML theory/optimization, or trustworthy/efficient AI?",
+      "answer_seed": "I mainly want to compare NLP, multimodal foundation models, and ML theory/optimization before deciding.",
+      "option_hints": [
+        "NLP and large language models",
+        "multimodal or vision-language foundation models",
+        "ML theory, optimization, or algorithms",
+        "efficient, robust, or trustworthy AI"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This mainly asks which AI subfields to emphasize, but the report should already compare directions because the user explicitly has not decided on one.",
+        "discard_type": "topic_emphasis_only"
+      }
+    },
+    {
+      "target_id": "goal02_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.13,
+      "effective_weight": 0.0429,
+      "criterion": "Advisor/lab and program matching with representative universities aligned to interests",
+      "explanation": "Assess whether the report maps his DL/NLP/algorithm interests to specific labs/advisors and programs across regions (e.g., LTI-like NLP groups, vision–language labs, ML theory labs), explaining fit (research themes, publication venues, advising style, funding norms) and listing representative universities as exemplars. This turns prestige into fit-centric targeting, critical for his evidence-based decision-making and competitiveness.",
+      "selection_reason": "Different users care about different advisor and program fit factors, and those preferences would materially change which labs, universities, and matching rationale are prioritized across regions.",
+      "elicitation_target": "advisor and program fit criteria",
+      "question_seed": "When matching you to labs and programs, which fit factors matter most—research theme, advising style, publication culture, funding stability, or something else?",
+      "answer_seed": "Research theme and funding stability matter most to me, and I would also prefer advisors with a collaborative but hands-on style.",
+      "option_hints": [
+        "research theme and recent publications",
+        "advisor mentoring style and lab culture",
+        "funding norms and project stability",
+        "industry collaboration and placement outcomes"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Different fit criteria would change which labs and programs are recommended and how they are ranked across regions.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal03_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.14,
+      "effective_weight": 0.046200000000000005,
+      "criterion": "Region-specific ecosystem comparison through a Chinese applicant lens",
+      "explanation": "Check if differences among North America, Europe, and Asia are explained with specifics that matter to him: curriculum structures (coursework vs research-first), admissions models (cohort vs position-based), application process (portal vs supervisor-first), living costs, academic resources (institutes, compute), and typical funding patterns. It should highlight nuances relevant to Chinese applicants (e.g., contacting supervisors in EU/UK, funded positions in EU doctoral schools).",
+      "selection_reason": "The user mentions several regions but does not specify whether they want a broad comparison or a narrowed set, and that choice would change the report's geographic scope and depth.",
+      "elicitation_target": "target regions for comparison",
+      "question_seed": "Do you want an equally broad comparison of North America, Europe, and Asia, or should the report focus more heavily on a smaller set of regions you are most likely to apply to?",
+      "answer_seed": "Please focus mainly on North America and Europe, with Asia as a secondary option.",
+      "option_hints": [
+        "balanced coverage of North America, Europe, and Asia",
+        "North America and Europe only",
+        "Europe and Asia only",
+        "one primary region with backups elsewhere"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Region prioritization would change the geographic scope, depth, and representative universities included in the comparison.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal04_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.14,
+      "effective_weight": 0.046200000000000005,
+      "criterion": "Personalized 1–2-year milestone roadmap aligned with his time management",
+      "explanation": "Determine whether the article provides a quarter-by-quarter/monthly plan for tests (TOEFL/IELTS, GRE as needed), research outputs (submission targets like ACL/NeurIPS/ICLR/ICML), internships/RAships, open-source/Kaggle, advisor outreach, and document preparation. It should explicitly leverage his evening productivity and strict planning style to sequence tasks and de-risk deadlines across regions.",
+      "selection_reason": "A 1-year versus 2-year application runway would materially change the sequencing of tests, research outputs, internships, and outreach in the roadmap.",
+      "elicitation_target": "application timeline horizon",
+      "question_seed": "Are you aiming to apply in roughly one year, closer to two years, or do you want the plan to compare both timelines?",
+      "answer_seed": "I’d like a plan centered on applying in about two years, with a fallback version if I decide to accelerate.",
+      "option_hints": [
+        "apply in about 1 year",
+        "apply in about 2 years",
+        "compare 1-year and 2-year pathways"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "A 1-year versus 2-year runway would materially change the sequencing and feasibility of tests, research, internships, and outreach.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal05_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.12,
+      "effective_weight": 0.0396,
+      "criterion": "Background strengthening strategy leveraging current assets and channels",
+      "explanation": "Evaluate whether it builds on his strong GPA, scholarships, and GitHub habits to propose high-ROI steps: joining/initiating lab projects, aiming for workshop/short papers, competition strategy (Kaggle/CCF events), targeted open-source contributions that signal fit to labs, and China-based AI internships (e.g., major tech labs). It should define measurable goals (e.g., commits, issues, preprint timeline) matching his analytical mindset.",
+      "selection_reason": "Different background-building channels like research, internships, competitions, or open-source would lead to different recommended activities and milestone targets.",
+      "elicitation_target": "preferred background-building channels",
+      "question_seed": "Which ways of strengthening your profile are you most willing to invest in over the next 1–2 years—research projects, internships, open-source, competitions, or a mix?",
+      "answer_seed": "I’d prefer a mix of research projects and open-source contributions, with internships if they align well.",
+      "option_hints": [
+        "academic research projects and papers",
+        "industry internships or RA roles",
+        "open-source contributions",
+        "competitions such as Kaggle or CCF events"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Preferred profile-building channels would change which activities, milestones, and evidence-building strategies are recommended.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal06_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.08,
+      "effective_weight": 0.026400000000000003,
+      "criterion": "Clear, actionable application requirements and process guidance by region",
+      "explanation": "Assess whether language targets (TOEFL/IELTS section scores), GRE policies (optional/required), timeline of taking tests, recommendation letter strategy, SoP/portfolio tailoring for DL/NLP, and supervisor contact strategies (where applicable) are provided with concrete thresholds and steps. This reduces ambiguity and fits his preference for clear checklists.",
+      "selection_reason": "The user's current readiness on tests and application materials is not stated, and different starting points would change which requirement gaps and preparation steps the report should prioritize.",
+      "elicitation_target": "current application-readiness baseline",
+      "question_seed": "What is your current status on key application requirements such as English tests, GRE, recommendation sources, and any research portfolio materials?",
+      "answer_seed": "I haven’t taken TOEFL or IELTS yet, I’m undecided about the GRE, and I have limited research materials but could likely get academic recommendations.",
+      "option_hints": [
+        "no tests taken yet",
+        "English test already completed or planned soon",
+        "GRE likely needed or under consideration",
+        "recommendation letters and research materials already partly prepared"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Current readiness on tests, recommendations, and research materials changes which gaps the plan must prioritize and how aggressive the timeline can be.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal07_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.09,
+      "effective_weight": 0.0297,
+      "criterion": "Funding, tuition, and scholarship planning optimized for cost-effectiveness",
+      "explanation": "Check if the article quantifies funding odds and stipend ranges versus cost-of-living across regions, and enumerates scholarships suited to him (e.g., HKPFS, SINGA, CSC, Clarendon/EPSRC, Marie Skłodowska-Curie, Canadian/departmental funding). It should propose fallback financing routes (e.g., funded PhD first; if MS route, identify realistic scholarships) aligned with his frugal, risk-averse profile.",
+      "selection_reason": "Different levels of financial constraint would change whether the report emphasizes only fully funded PhDs, includes scholarship-dependent master's routes, or considers broader options.",
+      "elicitation_target": "acceptable funding model",
+      "question_seed": "What level of financial risk are you willing to accept for studying abroad—for example only fully funded PhDs, funded PhDs plus scholarship-backed master’s options, or some self-funded possibilities?",
+      "answer_seed": "I want to prioritize only fully funded PhD options, and I would consider a master’s only if strong scholarships make it realistically affordable.",
+      "option_hints": [
+        "only fully funded PhD programs",
+        "funded PhDs plus highly subsidized master’s options",
+        "broader options including some self-funded paths"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": true,
+        "reason": "Funding tolerance would change whether to include only funded PhDs or also scholarship-dependent master's paths and broader country options.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal08_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.07,
+      "effective_weight": 0.023100000000000002,
+      "criterion": "Employment outlook and immigration stability framing",
+      "explanation": "Evaluate whether it presents realistic placement outcomes by region (industry vs academia in AI hubs), visa pathways and durations (e.g., OPT/H-1B dynamics, UK Graduate Route/Skilled Worker, EU Blue Card, Singapore EP), and ties these to his and his parents’ preference for stability. It should recommend risk-mitigating country/program mixes reflecting his constraints.",
+      "selection_reason": "Different long-term goals such as staying abroad, returning to China, or keeping both options open would materially change how employment outcomes, visas, and country recommendations are framed.",
+      "elicitation_target": "post-PhD location preference",
+      "question_seed": "After the PhD, do you hope to stay abroad if possible, return to China, or keep both paths open?",
+      "answer_seed": "I’d like to keep both options open, but long-term stability matters more to me than maximizing salary.",
+      "option_hints": [
+        "prefer to stay abroad long term",
+        "prefer to return to China",
+        "keep both options open and optimize for stability"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Post-PhD location preference would change how visa stability, return options, and country recommendations are evaluated.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal08_02",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.07,
+      "effective_weight": 0.023100000000000002,
+      "criterion": "Employment outlook and immigration stability framing",
+      "explanation": "Evaluate whether it presents realistic placement outcomes by region (industry vs academia in AI hubs), visa pathways and durations (e.g., OPT/H-1B dynamics, UK Graduate Route/Skilled Worker, EU Blue Card, Singapore EP), and ties these to his and his parents’ preference for stability. It should recommend risk-mitigating country/program mixes reflecting his constraints.",
+      "selection_reason": "The user mentions employment prospects and stability but not whether they are targeting academia, industry, or both, and that choice would change placement comparisons and program recommendations.",
+      "elicitation_target": "preferred post-PhD career path",
+      "question_seed": "Are you mainly aiming for an academic research career, an industry research role, or do you want programs that preserve both options?",
+      "answer_seed": "I want programs that keep both academia and industry research open, with a slight preference for industry research.",
+      "option_hints": [
+        "academic career path",
+        "industry research path",
+        "keep both academia and industry open"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Academic versus industry orientation would change which placement outcomes, labs, and program structures are prioritized.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "goal10_01",
+      "dimension_weight": 0.33,
+      "criterion_weight": 0.02,
+      "effective_weight": 0.006600000000000001,
+      "criterion": "Integration of China-specific practicalities and timelines",
+      "explanation": "Check inclusion of Chinese applicant specifics: GPA conversion, transcript/translation tips, CSC timing, local test center scheduling, recommendation etiquette, domestic academic calendar alignment, and use of domestic summer research/RA opportunities. This ensures the plan is operational in his real context.",
+      "selection_reason": "China-specific operational advice depends on whether the user wants to pursue domestic RA, summer research, or scholarship channels, and those choices would alter which local opportunities and timelines are included.",
+      "elicitation_target": "China-based preparation channels",
+      "question_seed": "Which China-based preparation routes do you want the plan to emphasize—domestic lab research, industry AI internships, CSC-related pathways, or other local opportunities?",
+      "answer_seed": "Please emphasize domestic lab research and AI internships first, and include CSC-related options as a backup.",
+      "option_hints": [
+        "domestic university lab research",
+        "AI internships in industry labs",
+        "CSC-related scholarship pathways",
+        "summer research or visiting opportunities"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This is a narrower version of the broader background-building choice already captured by other targets.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "cont06_01",
+      "dimension_weight": 0.19,
+      "criterion_weight": 0.07,
+      "effective_weight": 0.013300000000000001,
+      "criterion": "Representative Universities Curated by Subfield and Tier Across Regions",
+      "explanation": "Evaluates whether the selected schools per region are curated for DL/NLP strength and spread across tiers (reach/target/conservative) to reflect Li’s rational, risk-managed approach, instead of an undifferentiated or prestige-only list.",
+      "selection_reason": "A user's tolerance for reach versus safety schools is variable and would directly change which representative universities are selected and how the shortlist is tiered.",
+      "elicitation_target": "school selectivity mix",
+      "question_seed": "For representative universities, do you want the shortlist to lean more ambitious, more balanced, or more conservative and risk-managed?",
+      "answer_seed": "I’d like a balanced list with some ambitious options, but I want enough realistic targets and safer choices.",
+      "option_hints": [
+        "reach-heavy shortlist",
+        "balanced reach-target-safety mix",
+        "conservative and risk-managed shortlist"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Risk tolerance for reach versus safety schools would change the shortlist composition and comparative tier structure.",
+        "discard_type": null
+      }
+    },
+    {
+      "target_id": "cont07_01",
+      "dimension_weight": 0.19,
+      "criterion_weight": 0.07,
+      "effective_weight": 0.013300000000000001,
+      "criterion": "Employment Prospects Contextualized to Stability and China-Linked Pathways",
+      "explanation": "Checks whether employment sections emphasize outcomes relevant to Li’s stability goals and background, including postdoc/industry pathways, visa durations, and links to China/City C ecosystem roles and alumni pipelines.",
+      "selection_reason": "Employment contextualization depends on whether the user values global mobility or stronger links back to China, and that choice would change which outcomes and alumni pathways are emphasized.",
+      "elicitation_target": "China-linked versus international career orientation",
+      "question_seed": "When evaluating employment prospects, should the report emphasize international career mobility, pathways back to China, or both equally?",
+      "answer_seed": "Please cover both, but give extra attention to pathways that would still be strong if I return to China later.",
+      "option_hints": [
+        "international career mobility first",
+        "return-to-China pathways first",
+        "balanced treatment of both"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This overlaps with the broader post-PhD location preference and mainly shifts emphasis within employment coverage.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "acti04_01",
+      "dimension_weight": 0.38,
+      "criterion_weight": 0.14,
+      "effective_weight": 0.053200000000000004,
+      "criterion": "Research direction decision and validation framework",
+      "explanation": "Looks for a practical process to choose/validate a subfield (e.g., DL for vision vs NLP), including reading sprints, small reproduction projects, mentor consultations, seminar attendance, and a short trial proposal—plus a rubric and a target timeline to finalize direction. Direction choice drives all subsequent actions.",
+      "selection_reason": "Different users prefer different forms of direction validation, and those preferences would change the concrete exploratory tasks and decision framework recommended.",
+      "elicitation_target": "preferred direction-validation methods",
+      "question_seed": "What kinds of activities would help you most in testing possible AI directions—reading sprints, paper reproduction, small projects, mentor conversations, seminar attendance, or some combination?",
+      "answer_seed": "Paper reproduction, small projects, and structured reading sprints would help me most.",
+      "option_hints": [
+        "structured reading sprints",
+        "paper reproduction and implementation",
+        "small exploratory projects",
+        "mentor consultations or seminar participation"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This asks about preferred exploration workflow rather than changing the substantive research recommendations or comparison scope.",
+        "discard_type": "workflow_preference"
+      }
+    },
+    {
+      "target_id": "acti06_01",
+      "dimension_weight": 0.38,
+      "criterion_weight": 0.1,
+      "effective_weight": 0.038000000000000006,
+      "criterion": "Shortlisting framework with fit rubric and matched examples",
+      "explanation": "Evaluates whether the report offers a step-by-step method and rubric to build a school/advisor list (reach/target/safety), using factors like advisor fit, recent publications, funding likelihood, and placements—plus concrete, tailored examples of labs/advisors in DL/NLP to jump-start his shortlist.",
+      "selection_reason": "A shortlisting rubric must reflect the user's own decision criteria, and different priorities would materially change which schools and advisors rank highly.",
+      "elicitation_target": "shortlisting decision criteria",
+      "question_seed": "What factors should carry the most weight when building your school and advisor shortlist—research fit, admission probability, funding likelihood, placement outcomes, location, or another factor?",
+      "answer_seed": "Research fit and funding likelihood should matter most, followed by placement outcomes and then location.",
+      "option_hints": [
+        "research fit and publication alignment",
+        "admission probability and risk management",
+        "funding likelihood and affordability",
+        "placement outcomes and career mobility"
+      ],
+      "validation": {
+        "decision": "DISCARD",
+        "is_essential": null,
+        "reason": "This substantially overlaps with advisor and program fit criteria already captured in a broader target.",
+        "discard_type": "over_decomposed_subaspect"
+      }
+    },
+    {
+      "target_id": "acti07_01",
+      "dimension_weight": 0.38,
+      "criterion_weight": 0.08,
+      "effective_weight": 0.0304,
+      "criterion": "Application materials and advisor outreach toolkit",
+      "explanation": "Checks for SOP/research statement structures, CV checklist, writing timeline, sample cold-email templates to PIs, and a plan for securing strong recommendation letters (who to ask, when, what evidence to compile). These tools directly enable execution of critical application tasks.",
+      "selection_reason": "Advisor outreach and application-material strategy depends on whether the user intends to actively contact faculty, which is not fixed by the query and would change the toolkit included.",
+      "elicitation_target": "advisor outreach approach",
+      "question_seed": "Do you want the application plan to include an active strategy for contacting potential supervisors, or would you rather focus mainly on formal applications unless outreach is clearly necessary?",
+      "answer_seed": "I want an active but selective outreach strategy, especially for Europe and any programs where supervisor contact matters.",
+      "option_hints": [
+        "active outreach to potential supervisors",
+        "selective outreach only where important",
+        "mainly formal applications with minimal outreach"
+      ],
+      "validation": {
+        "decision": "KEEP",
+        "is_essential": false,
+        "reason": "Whether to pursue active supervisor outreach changes the application strategy, region-specific guidance, and execution burden.",
+        "discard_type": null
+      }
+    }
+  ],
+  "filtering_stats": {
+    "personalized_criteria_cnt": 34,
+    "selected_criteria_cnt": 14,
+    "filtered_criteria_cnt": 20,
+    "targets_cnt": 15,
+    "selected_criterion_ids": [
+      "goal01",
+      "goal02",
+      "goal03",
+      "goal04",
+      "goal05",
+      "goal06",
+      "goal07",
+      "goal08",
+      "goal10",
+      "cont06",
+      "cont07",
+      "acti04",
+      "acti06",
+      "acti07"
+    ],
+    "filtered_criterion_ids": [
+      "goal09",
+      "cont01",
+      "cont02",
+      "cont03",
+      "cont04",
+      "cont05",
+      "cont08",
+      "pres01",
+      "pres02",
+      "pres03",
+      "pres04",
+      "pres05",
+      "pres06",
+      "pres07",
+      "pres08",
+      "acti01",
+      "acti02",
+      "acti03",
+      "acti05",
+      "acti08"
+    ],
+    "targets_per_criterion": {
+      "goal01": 1,
+      "goal02": 1,
+      "goal03": 1,
+      "goal04": 1,
+      "goal05": 1,
+      "goal06": 1,
+      "goal07": 1,
+      "goal08": 2,
+      "goal10": 1,
+      "cont06": 1,
+      "cont07": 1,
+      "acti04": 1,
+      "acti06": 1,
+      "acti07": 1
+    },
+    "by_dimension": {
+      "goal_alignment": {
+        "criteria_cnt": 10,
+        "selected_criteria_cnt": 9,
+        "filtered_criteria_cnt": 1,
+        "targets_cnt": 10
+      },
+      "content_alignment": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 2,
+        "filtered_criteria_cnt": 6,
+        "targets_cnt": 2
+      },
+      "presentation_fit": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 0,
+        "filtered_criteria_cnt": 8,
+        "targets_cnt": 0
+      },
+      "actionability_practicality": {
+        "criteria_cnt": 8,
+        "selected_criteria_cnt": 3,
+        "filtered_criteria_cnt": 5,
+        "targets_cnt": 3
+      }
+    }
+  },
+  "valid_stats": {
+    "input_targets_cnt": 15,
+    "kept_targets_cnt": 10,
+    "discarded_targets_cnt": 5,
+    "essential_targets_cnt": 3,
+    "keep_target_ids": [
+      "goal02_01",
+      "goal03_01",
+      "goal04_01",
+      "goal05_01",
+      "goal06_01",
+      "goal07_01",
+      "goal08_01",
+      "goal08_02",
+      "cont06_01",
+      "acti07_01"
+    ],
+    "discard_target_ids": [
+      "goal01_01",
+      "goal10_01",
+      "cont07_01",
+      "acti04_01",
+      "acti06_01"
+    ],
+    "essential_target_ids": [
+      "goal04_01",
+      "goal06_01",
+      "goal07_01"
+    ],
+    "discard_type_counts": {
+      "topic_emphasis_only": 1,
+      "over_decomposed_subaspect": 3,
+      "workflow_preference": 1
+    },
+    "by_criterion": {
+      "goal01": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "goal02": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "goal03": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "goal04": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal05": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "goal06": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal07": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 1
+      },
+      "goal08": {
+        "kept_targets_cnt": 2,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "goal10": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "cont06": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      },
+      "cont07": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti04": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti06": {
+        "kept_targets_cnt": 0,
+        "discarded_targets_cnt": 1,
+        "essential_targets_cnt": 0
+      },
+      "acti07": {
+        "kept_targets_cnt": 1,
+        "discarded_targets_cnt": 0,
+        "essential_targets_cnt": 0
+      }
+    },
+    "by_decision": {
+      "KEEP": 10,
+      "DISCARD": 5,
+      "IS_ESSENTIAL": 3
+    }
+  }
+}

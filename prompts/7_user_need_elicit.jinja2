@@ -1,0 +1,67 @@
+You are an evaluation extractor for personalized query refinement.
+
+Given a final refined research query, extract the user-specific information needs explicitly reflected in the query.
+
+For each need:
+1. Identify an evidence span — an exact phrase from the query that supports the extracted need.
+2. Generalize it into a need statement — a self-contained sentence describing the type of user information being considered, not the specific value itself.
+
+A valid need should be about the user and should be likely to affect the final recommendation, research scope, prioritization, constraints, or evaluation criteria.
+
+---
+
+## Include
+
+- user goals or intended outcomes
+- preferences or priorities
+- constraints or requirements
+- background or prior experience
+- context or operating environment
+- decision criteria or trade-offs
+- intended use cases
+- preferred information sources, only when framed as a user habit or preference
+
+---
+
+## Exclude
+
+- generic task instructions
+- generic report sections
+- report format requirements
+- search strategies
+- domain facts
+- method names
+- implementation details unless they reflect a user-specific constraint or decision criterion
+- unsupported inferences
+- specific values as the need statement itself. Values may appear only in the evidence_span.
+
+Merge overlapping mentions into one need when they refer to the same underlying user-information need.
+
+---
+
+## Generalization Examples
+
+Generalize evidence spans into need statements as follows:
+- "compare NLP, multimodal foundation models, and ML theory" → "The user's candidate options to compare are considered."
+- "under $30" → "The user's budget constraint is considered."
+- "conservative risk management" and "drawdowns below 8%" → "The user's risk or loss tolerance is considered."
+- "Zhihu and investment books as primary research sources" → "The user's preferred information sources are considered."
+
+---
+
+## Output Format
+
+Return only a JSON array. If no user-specific information need is explicitly reflected, return [].
+
+[
+  {
+    "need": "A self-contained sentence describing the user-information type considered.",
+    "evidence_span": "exact phrase or phrases from the refined query"
+  }
+]
+
+---
+
+## Final Refined Query
+
+{{ refined_query }}

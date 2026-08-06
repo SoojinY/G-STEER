@@ -1,31 +1,59 @@
-# Python
+# Python/cache artifacts
 __pycache__/
 *.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
 
-# Environments and editor files
+# Local environments and secrets
 .venv/
 venv/
+env/
 .env
-.idea/
-.vscode/
+.env.*
+!.env.example
 
-# Logs and temporary files
+# Runtime logs
+logs/
 *.log
-nohup.out
-slurm-*.out
-*.lock
+*.out
+*.err
 
-# Generated outputs and datasets
-cdag/
-cdag_outputs/
+# Experiment outputs and generated data
+outputs/
+results/
+balanced/
 data/
-.data/
-dataset/
-cache/
-.cache/
-*.jsonl
-*.csv
-*.faiss
-*.zip
-*.pt
+models/*
+!models/gsteer-qwen3-8b-lora-slot-sft-grpo/
+!models/gsteer-qwen3-8b-lora-slot-sft-grpo/**
+wandb/
+.wandb/
+
+# Large model, checkpoint, and index artifacts
+*.safetensors
 *.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+*.onnx
+*.h5
+*.faiss
+*.index
+*.npy
+*.npz
+*.arrow
+*.parquet
+!models/gsteer-qwen3-8b-lora-slot-sft-grpo/adapter_model.safetensors
+
+# Transient locks and process files. Keep reproducibility lock files trackable.
+*.tmp
+*.pid
+*.runtime.lock
+.nfs*
+!uv.lock
+!poetry.lock
+!conda*.lock

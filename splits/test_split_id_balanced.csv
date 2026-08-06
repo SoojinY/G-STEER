@@ -1,0 +1,46 @@
+instance id,user id,task id,split type
+1,User1,1,seen
+7,User4,2,seen
+23,User5,5,seen
+31,User10,7,user unseen
+46,User9,10,seen
+47,User11,10,seen
+50,User20,10,seen
+61,User10,13,both
+62,User16,13,both
+63,User19,13,task unseen
+64,User21,13,task unseen
+65,User24,13,both
+81,User10,17,both
+82,User16,17,both
+83,User17,17,task unseen
+84,User19,17,task unseen
+85,User21,17,task unseen
+87,User10,18,user unseen
+101,User10,21,both
+102,User11,21,task unseen
+103,User12,21,task unseen
+104,User16,21,both
+105,User19,21,task unseen
+141,User10,29,user unseen
+147,User9,30,seen
+148,User12,30,seen
+153,User14,31,seen
+154,User17,31,seen
+156,User8,32,seen
+173,User8,35,seen
+186,User10,38,user unseen
+196,User10,40,both
+197,User12,40,task unseen
+198,User16,40,both
+199,User21,40,task unseen
+200,User24,40,both
+201,User10,41,user unseen
+216,User10,44,user unseen
+218,User16,44,user unseen
+219,User19,44,seen
+225,User24,45,user unseen
+236,User10,48,user unseen
+239,User16,48,user unseen
+241,User10,49,user unseen
+244,User16,49,user unseen
