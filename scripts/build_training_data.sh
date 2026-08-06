@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-#SBATCH --gres=gpu:4
-#SBATCH --output=${GSTEER_ROOT:-.}/logs/build-training-data-%j.out
-#SBATCH --error=${GSTEER_ROOT:-.}/logs/build-training-data-%j.out
-
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib.sh"

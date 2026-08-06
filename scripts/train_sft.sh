@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-#SBATCH --gres=gpu:4
-#SBATCH --output=${GSTEER_ROOT:-.}/logs/train-sft-%j.out
-#SBATCH --error=${GSTEER_ROOT:-.}/logs/train-sft-%j.out
-
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib.sh"
@@ -99,7 +95,9 @@ run_epoch1() {
     echo "EPOCH1_DIR already exists but has no checkpoint: ${EPOCH1_DIR}" >&2
     exit 1
   fi
-  WANDB_NAME="${WANDB_NAME:-qwen3-8b-lora-agent-sft-balanced-epoch1-${SLURM_JOB_ID:-local}}" \
+  local run_tag
+  run_tag="$(gsteer_run_tag)"
+  WANDB_NAME="${WANDB_NAME:-qwen3-8b-lora-agent-sft-balanced-epoch1-${run_tag}}" \
     train_one "${EPOCH1_DIR}" "${SFT_EPOCH1_EPOCHS:-1}" "${SFT_EPOCH1_SAVE_TOTAL_LIMIT:-5}" "${SFT_EPOCH1_MAX_LENGTH:-4096}" "${resume_value}"
   echo "Epoch1 output: ${EPOCH1_DIR}"
 }
@@ -122,7 +120,9 @@ run_epoch2() {
       resume_value=auto
     fi
   fi
-  WANDB_NAME="${WANDB_NAME:-qwen3-8b-lora-agent-sft-balanced-epoch2-${SLURM_JOB_ID:-local}}" \
+  local run_tag
+  run_tag="$(gsteer_run_tag)"
+  WANDB_NAME="${WANDB_NAME:-qwen3-8b-lora-agent-sft-balanced-epoch2-${run_tag}}" \
     train_one "${EPOCH2_DIR}" "${SFT_EPOCH2_EPOCHS:-2}" "${SFT_EPOCH2_SAVE_TOTAL_LIMIT:-10}" "${SFT_EPOCH2_MAX_LENGTH:-4608}" "${resume_value}"
   echo "Epoch2 output: ${EPOCH2_DIR}"
 }

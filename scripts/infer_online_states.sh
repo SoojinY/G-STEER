@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-#SBATCH --gres=gpu:2
-#SBATCH --output=${GSTEER_ROOT:-.}/logs/infer-online-states-%j.out
-#SBATCH --error=${GSTEER_ROOT:-.}/logs/infer-online-states-%j.out
-
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib.sh"
@@ -29,6 +25,7 @@ ADAPTERS="${ADAPTERS:-sft1,sft2,grpo1,grpo2}"
 USER_SIM_BASE_URL="${USER_SIM_BASE_URL:-http://localhost:8001/v1}"
 USER_SIM_HEALTHCHECK="${USER_SIM_HEALTHCHECK:-1}"
 FAISS_BUILD_DEVICE="${FAISS_BUILD_DEVICE:-cuda:0}"
+RUN_TAG_VALUE="$(gsteer_run_tag)"
 
 mkdir -p "${RESULT_ROOT}/epoch1" "${RESULT_ROOT}/epoch2"
 
@@ -43,7 +40,8 @@ detect_devices() {
     done
     return
   fi
-  local gpu_count="${SLURM_GPUS_ON_NODE:-1}"
+  local gpu_count
+  gpu_count="$(gsteer_infer_num_gpus)"
   if [[ ! "${gpu_count}" =~ ^[0-9]+$ ]] || (( gpu_count < 1 )); then
     gpu_count=1
   fi
@@ -246,7 +244,7 @@ launch_one() {
   label="$(output_label "${key}")"
   result_dir="$(output_dir "${key}")"
   mkdir -p "${result_dir}"
-  log_file="${GSTEER_ROOT}/logs/infer-${label}-${SLURM_JOB_ID:-local}.out"
+  log_file="${GSTEER_ROOT}/logs/infer-${label}-${RUN_TAG_VALUE}.out"
 
   (
     CUDA_VISIBLE_DEVICES="${device}" \

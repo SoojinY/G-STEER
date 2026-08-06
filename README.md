@@ -75,6 +75,29 @@ bash scripts/evaluate_coverage.sh cached
 Each stage script also accepts a smaller substage, for example
 `build_training_data.sh render` or `evaluate_coverage.sh embed`.
 
+## GPU and Slurm Usage
+
+The shell scripts are scheduler-neutral and can be run directly with `bash`.
+For local or workstation runs, control visible GPUs with environment variables,
+for example:
+
+```bash
+CUDA_VISIBLE_DEVICES=0,1,2,3 bash scripts/train_sft.sh all
+NUM_GPUS=1 bash scripts/train_grpo.sh epoch2
+```
+
+On Slurm clusters, request resources with `sbatch` instead of editing the
+release scripts:
+
+```bash
+sbatch --gres=gpu:4 scripts/train_sft.sh all
+sbatch --gres=gpu:1 scripts/train_grpo.sh epoch2
+sbatch --gres=gpu:4 scripts/infer.sh
+```
+
+Set `RUN_TAG` to choose stable run/log names. If `RUN_TAG` is not set, scripts
+use a UTC timestamp.
+
 ## Model Weights
 
 The final G-STEER LoRA adapter is included under:

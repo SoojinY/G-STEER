@@ -28,8 +28,7 @@ def print(*args: Any, **kwargs: Any) -> None:
     builtins.print(f"[{timestamp}]", *args, **kwargs)
 
 
-RUN_ID = os.environ.get("SFT_ROLLOUT_RUN_ID") or os.environ.get("SLURM_JOB_ID") or uuid.uuid4().hex[:12]
-SLURM_JOB_ID = os.environ.get("SLURM_JOB_ID")
+RUN_ID = os.environ.get("SFT_ROLLOUT_RUN_ID") or os.environ.get("RUN_ID") or uuid.uuid4().hex[:12]
 
 PROJECT_ROOT = package_root()
 DEFAULT_TRAJECTORY_DIR = PROJECT_ROOT / "data/intent_elicitation_trajectories"
@@ -906,7 +905,6 @@ def result_row(
     return {
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "run_id": RUN_ID,
-        "slurm_job_id": SLURM_JOB_ID,
         "instance_id": instance_id,
         "path_id": path_id,
         "scenario_id": scenario_id,
@@ -972,7 +970,6 @@ def write_failed_output(
             {
                 "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                 "run_id": RUN_ID,
-                "slurm_job_id": SLURM_JOB_ID,
                 "instance_id": record["instance_id"],
                 "path_id": record["path_id"],
                 "scenario_id": record["scenario_id"],

@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-#SBATCH --gres=gpu:1
-#SBATCH --output=${GSTEER_ROOT:-.}/logs/train-grpo-%j.out
-#SBATCH --error=${GSTEER_ROOT:-.}/logs/train-grpo-%j.out
-
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib.sh"
@@ -42,7 +38,9 @@ has_checkpoint() {
 
 run_epoch() {
   local epoch="$1"
-  local run_id="${ONLINE_RUN_ID:-grpo-sft-epoch${epoch}-${SLURM_JOB_ID:-local}}"
+  local run_tag
+  run_tag="$(gsteer_run_tag)"
+  local run_id="${ONLINE_RUN_ID:-grpo-sft-epoch${epoch}-${run_tag}}"
   local online_state_dir="${ONLINE_STATE_DIR:-${ONLINE_STATE_ROOT}/${run_id}}"
   local online_memory_jsonl="${ONLINE_MEMORY_JSONL:-${online_state_dir}/memory/online_memory.jsonl}"
   local online_memory_by_user_dir="${ONLINE_MEMORY_BY_USER_DIR:-${online_state_dir}/memory/by_user}"
@@ -109,7 +107,7 @@ run_epoch() {
   fi
   if [[ -n "${WANDB_PROJECT:-}" ]]; then
     GRPO_CMD+=(--wandb-project "${WANDB_PROJECT}")
-    GRPO_CMD+=(--wandb-run-name "${WANDB_NAME:-qwen3-8b-grpo-sft${epoch}-${SLURM_JOB_ID:-local}}")
+    GRPO_CMD+=(--wandb-run-name "${WANDB_NAME:-qwen3-8b-grpo-sft${epoch}-${run_tag}}")
   fi
   if [[ "${LOAD_IN_4BIT:-1}" != "0" ]]; then
     GRPO_CMD+=(--load-in-4bit)

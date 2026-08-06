@@ -32,6 +32,14 @@ gsteer_cd_root() {
   mkdir -p logs
 }
 
+gsteer_run_tag() {
+  if [[ -n "${RUN_TAG:-}" ]]; then
+    printf '%s\n' "${RUN_TAG}"
+  else
+    date -u +"%Y%m%dT%H%M%SZ"
+  fi
+}
+
 gsteer_require_openai_key() {
   local args=" $* "
   if gsteer_bool_env DRY_RUN || [[ "${args}" == *" --dry-run "* ]]; then
@@ -73,8 +81,6 @@ gsteer_add_flag() {
 gsteer_infer_num_gpus() {
   if [[ -n "${NUM_GPUS:-}" ]]; then
     printf '%s\n' "${NUM_GPUS}"
-  elif [[ -n "${SLURM_GPUS_ON_NODE:-}" && "${SLURM_GPUS_ON_NODE}" =~ ^[0-9]+$ ]]; then
-    printf '%s\n' "${SLURM_GPUS_ON_NODE}"
   elif [[ -n "${CUDA_VISIBLE_DEVICES:-}" ]]; then
     python - <<'PY'
 import os

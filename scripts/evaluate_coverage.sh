@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-#SBATCH --output=${GSTEER_ROOT:-.}/logs/evaluate-coverage-%j.out
-#SBATCH --error=${GSTEER_ROOT:-.}/logs/evaluate-coverage-%j.out
-
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/lib.sh"
